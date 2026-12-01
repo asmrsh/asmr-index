@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T20:53:10Z",
+  "generated_at": "2026-12-01T20:53:22Z",
   "packages": [
     {
       "name": "asff",
@@ -106,16 +106,17 @@
     },
     {
       "name": "clasm",
-      "latest": "0.2.0",
+      "latest": "0.3.0",
       "description": "",
-      "repo": "https://github.com/asmrsh/clasm",
+      "repo": "asmrsh/clasm",
       "arch": [],
       "abi": [],
       "os": [],
       "assembler": [],
       "versions": [
         "0.1.0",
-        "0.2.0"
+        "0.2.0",
+        "0.3.0"
       ]
     },
     {
