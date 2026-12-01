@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-01T20:04:15Z",
+  "generated_at": "2026-12-01T20:21:15Z",
   "packages": [
     {
       "name": "asff",
-      "latest": "0.1.0",
+      "latest": "0.2.0",
       "description": "",
       "repo": "https://github.com/asmrsh/asff",
       "arch": [],
@@ -11,7 +11,8 @@
       "os": [],
       "assembler": [],
       "versions": [
-        "0.1.0"
+        "0.1.0",
+        "0.2.0"
       ]
     },
     {
