@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T20:57:38Z",
+  "generated_at": "2026-12-01T21:23:37Z",
   "packages": [
     {
       "name": "asff",
@@ -60,13 +60,14 @@
       "name": "asm-toml",
       "latest": "0.1.1",
       "description": "",
-      "repo": "https://github.com/asmrsh/asm-toml",
+      "repo": "asmrsh/asm-toml",
       "arch": [],
       "abi": [],
       "os": [],
       "assembler": [],
       "versions": [
-        "0.1.0"
+        "0.1.0",
+        "0.1.1"
       ]
     },
     {
@@ -86,7 +87,8 @@
         "0.3.2",
         "0.3.3",
         "0.3.4",
-        "0.3.5"
+        "0.3.5",
+        "0.4.0"
       ]
     },
     {
@@ -107,6 +109,19 @@
       ]
     },
     {
+      "name": "boot512",
+      "latest": "0.1.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/boot512",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
       "name": "clasm",
       "latest": "0.3.0",
       "description": "",
@@ -122,10 +137,75 @@
       ]
     },
     {
+      "name": "coro",
+      "latest": "0.1.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/coro",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
+      "name": "jit",
+      "latest": "0.1.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/jit",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
+      "name": "patch",
+      "latest": "0.1.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/patch",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
+      "name": "polyglot",
+      "latest": "0.1.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/polyglot",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
       "name": "sys-linux",
       "latest": "0.1.0",
       "description": "",
       "repo": "asmrsh/sys-linux",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
+      "name": "tinyelf",
+      "latest": "0.1.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/tinyelf",
       "arch": [],
       "abi": [],
       "os": [],
