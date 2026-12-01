@@ -1,6 +1,45 @@
 {
-  "generated_at": "2026-12-01T19:41:28Z",
+  "generated_at": "2026-12-01T19:50:39Z",
   "packages": [
+    {
+      "name": "asm-json",
+      "latest": "0.1.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/asm-json",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
+      "name": "asm-sha256",
+      "latest": "0.1.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/asm-sha256",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
+      "name": "asm-toml",
+      "latest": "0.1.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/asm-toml",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0"
+      ]
+    },
     {
       "name": "asmr",
       "latest": "0.2.1",
@@ -25,44 +64,30 @@
     },
     {
       "name": "asmr-std",
-      "latest": "0.1.0",
-      "description": "Official standard library for asmr (x86_64 Linux GNU as: FNV-1a hashing, hex encoding, and syscalls)",
-      "repo": "asmrsh/asmr-std",
-      "arch": [
-        "x86_64"
-      ],
-      "abi": [
-        "sysv"
-      ],
-      "os": [
-        "linux"
-      ],
-      "assembler": [
-        "gas"
-      ],
+      "latest": "0.2.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/asmr-std",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
       "versions": [
-        "0.1.0"
+        "0.1.0",
+        "0.2.0"
       ]
     },
     {
       "name": "clasm",
-      "latest": "0.1.0",
-      "description": "General-purpose CLI framework for x86_64 Linux GAS assembly (argc/argv parsing, flag & subcommand matching, ANSI output)",
-      "repo": "asmrsh/clasm",
-      "arch": [
-        "x86_64"
-      ],
-      "abi": [
-        "sysv"
-      ],
-      "os": [
-        "linux"
-      ],
-      "assembler": [
-        "gas"
-      ],
+      "latest": "0.2.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/clasm",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
       "versions": [
-        "0.1.0"
+        "0.1.0",
+        "0.2.0"
       ]
     }
   ]
