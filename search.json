@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T22:18:33Z",
+  "generated_at": "2026-12-01T22:41:50Z",
   "packages": [
     {
       "name": "asff",
@@ -195,6 +195,19 @@
       "latest": "0.1.0",
       "description": "",
       "repo": "https://github.com/asmrsh/liveasm",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
+      "name": "ouroboros",
+      "latest": "0.1.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/ouroboros",
       "arch": [],
       "abi": [],
       "os": [],
