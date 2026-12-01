@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-01T19:39:57Z",
+  "generated_at": "2026-12-01T19:41:28Z",
   "packages": [
     {
       "name": "asmr",
-      "latest": "0.2.0",
+      "latest": "0.2.1",
       "description": "Zero-server, uv-fast, self-hosted assembly package manager powered by asmr-std & clasm",
-      "repo": "asmrsh/asmr",
+      "repo": "https://github.com/asmrsh/asmr",
       "arch": [
         "x86_64"
       ],
@@ -19,7 +19,8 @@
         "gas"
       ],
       "versions": [
-        "0.2.0"
+        "0.2.0",
+        "0.2.1"
       ]
     },
     {
