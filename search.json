@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T20:24:41Z",
+  "generated_at": "2026-12-01T20:30:30Z",
   "packages": [
     {
       "name": "asff",
@@ -20,6 +20,19 @@
       "latest": "0.1.0",
       "description": "",
       "repo": "https://github.com/asmrsh/asm-json",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
+      "name": "asm-mem",
+      "latest": "0.1.0",
+      "description": "",
+      "repo": "asmrsh/asm-mem",
       "arch": [],
       "abi": [],
       "os": [],
@@ -97,6 +110,19 @@
       "versions": [
         "0.1.0",
         "0.2.0"
+      ]
+    },
+    {
+      "name": "sys-linux",
+      "latest": "0.1.0",
+      "description": "",
+      "repo": "asmrsh/sys-linux",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0"
       ]
     }
   ]
