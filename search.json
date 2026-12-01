@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T21:27:07Z",
+  "generated_at": "2026-12-01T21:33:15Z",
   "packages": [
     {
       "name": "asff",
@@ -141,6 +141,19 @@
       "latest": "0.1.0",
       "description": "",
       "repo": "https://github.com/asmrsh/coro",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
+      "name": "hotplug",
+      "latest": "0.1.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/hotplug",
       "arch": [],
       "abi": [],
       "os": [],
