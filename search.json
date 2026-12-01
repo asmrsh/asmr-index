@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T19:50:39Z",
+  "generated_at": "2026-12-01T19:55:51Z",
   "packages": [
     {
       "name": "asm-json",
@@ -42,24 +42,17 @@
     },
     {
       "name": "asmr",
-      "latest": "0.2.1",
-      "description": "Zero-server, uv-fast, self-hosted assembly package manager powered by asmr-std & clasm",
+      "latest": "0.3.0",
+      "description": "",
       "repo": "https://github.com/asmrsh/asmr",
-      "arch": [
-        "x86_64"
-      ],
-      "abi": [
-        "sysv"
-      ],
-      "os": [
-        "linux"
-      ],
-      "assembler": [
-        "gas"
-      ],
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
       "versions": [
         "0.2.0",
-        "0.2.1"
+        "0.2.1",
+        "0.3.0"
       ]
     },
     {
