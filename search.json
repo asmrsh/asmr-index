@@ -1,6 +1,27 @@
 {
-  "generated_at": "2026-12-01T19:29:34Z",
+  "generated_at": "2026-12-01T19:33:37Z",
   "packages": [
+    {
+      "name": "asmr",
+      "latest": "0.2.0",
+      "description": "Zero-server, uv-fast, self-hosted assembly package manager powered by asmr-std & clasm",
+      "repo": "LIghtJUNction/asmr",
+      "arch": [
+        "x86_64"
+      ],
+      "abi": [
+        "sysv"
+      ],
+      "os": [
+        "linux"
+      ],
+      "assembler": [
+        "gas"
+      ],
+      "versions": [
+        "0.2.0"
+      ]
+    },
     {
       "name": "asmr-std",
       "latest": "0.1.0",

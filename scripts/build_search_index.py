@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {".git", ".github", "scripts"}
-SKIP_FILES = {"config.json", "search.json", "index.html", "README.md", "LICENSE", ".nojekyll"}
+SKIP_FILES = {"config.json", "search.json", "index.html", "README.md", "install.sh", "LICENSE", ".nojekyll"}
 
 
 def main() -> None:
