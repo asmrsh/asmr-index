@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T20:33:23Z",
+  "generated_at": "2026-12-01T20:35:44Z",
   "packages": [
     {
       "name": "asff",
@@ -69,9 +69,9 @@
     },
     {
       "name": "asmr",
-      "latest": "0.3.1",
+      "latest": "0.3.2",
       "description": "",
-      "repo": "https://github.com/asmrsh/asmr",
+      "repo": "asmrsh/asmr",
       "arch": [],
       "abi": [],
       "os": [],
@@ -80,7 +80,8 @@
         "0.2.0",
         "0.2.1",
         "0.3.0",
-        "0.3.1"
+        "0.3.1",
+        "0.3.2"
       ]
     },
     {
