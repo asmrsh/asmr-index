@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T22:41:50Z",
+  "generated_at": "2026-12-01T22:48:45Z",
   "packages": [
     {
       "name": "asff",
@@ -14,60 +14,6 @@
         "0.1.0",
         "0.2.0",
         "0.2.1"
-      ]
-    },
-    {
-      "name": "asm-json",
-      "latest": "0.1.0",
-      "description": "",
-      "repo": "https://github.com/asmrsh/asm-json",
-      "arch": [],
-      "abi": [],
-      "os": [],
-      "assembler": [],
-      "versions": [
-        "0.1.0"
-      ]
-    },
-    {
-      "name": "asm-mem",
-      "latest": "0.2.0",
-      "description": "",
-      "repo": "asmrsh/asm-mem",
-      "arch": [],
-      "abi": [],
-      "os": [],
-      "assembler": [],
-      "versions": [
-        "0.1.0",
-        "0.2.0"
-      ]
-    },
-    {
-      "name": "asm-sha256",
-      "latest": "0.1.0",
-      "description": "",
-      "repo": "https://github.com/asmrsh/asm-sha256",
-      "arch": [],
-      "abi": [],
-      "os": [],
-      "assembler": [],
-      "versions": [
-        "0.1.0"
-      ]
-    },
-    {
-      "name": "asm-toml",
-      "latest": "0.1.1",
-      "description": "",
-      "repo": "asmrsh/asm-toml",
-      "arch": [],
-      "abi": [],
-      "os": [],
-      "assembler": [],
-      "versions": [
-        "0.1.0",
-        "0.1.1"
       ]
     },
     {
@@ -94,23 +40,6 @@
       ]
     },
     {
-      "name": "asmr-std",
-      "latest": "0.4.0",
-      "description": "",
-      "repo": "asmrsh/asmr-std",
-      "arch": [],
-      "abi": [],
-      "os": [],
-      "assembler": [],
-      "versions": [
-        "0.1.0",
-        "0.2.0",
-        "0.2.1",
-        "0.3.0",
-        "0.4.0"
-      ]
-    },
-    {
       "name": "boot512",
       "latest": "0.1.0",
       "description": "",
@@ -125,9 +54,9 @@
     },
     {
       "name": "clasm",
-      "latest": "0.3.0",
+      "latest": "0.4.0",
       "description": "",
-      "repo": "asmrsh/clasm",
+      "repo": "https://github.com/asmrsh/clasm",
       "arch": [],
       "abi": [],
       "os": [],
@@ -135,7 +64,8 @@
       "versions": [
         "0.1.0",
         "0.2.0",
-        "0.3.0"
+        "0.3.0",
+        "0.4.0"
       ]
     },
     {
@@ -191,6 +121,32 @@
       ]
     },
     {
+      "name": "json",
+      "latest": "0.2.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/json",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.2.0"
+      ]
+    },
+    {
+      "name": "linux",
+      "latest": "0.2.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/linux",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.2.0"
+      ]
+    },
+    {
       "name": "liveasm",
       "latest": "0.1.0",
       "description": "",
@@ -201,6 +157,19 @@
       "assembler": [],
       "versions": [
         "0.1.0"
+      ]
+    },
+    {
+      "name": "mem",
+      "latest": "0.3.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/mem",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.3.0"
       ]
     },
     {
@@ -256,16 +225,29 @@
       ]
     },
     {
-      "name": "sys-linux",
-      "latest": "0.1.0",
+      "name": "sha256",
+      "latest": "0.2.0",
       "description": "",
-      "repo": "asmrsh/sys-linux",
+      "repo": "https://github.com/asmrsh/sha256",
       "arch": [],
       "abi": [],
       "os": [],
       "assembler": [],
       "versions": [
-        "0.1.0"
+        "0.2.0"
+      ]
+    },
+    {
+      "name": "std",
+      "latest": "0.5.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/std",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.5.0"
       ]
     },
     {
@@ -279,6 +261,19 @@
       "assembler": [],
       "versions": [
         "0.1.0"
+      ]
+    },
+    {
+      "name": "toml",
+      "latest": "0.2.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/toml",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.2.0"
       ]
     }
   ]
