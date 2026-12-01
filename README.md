@@ -1,9 +1,9 @@
 # `asmr-index`
 
-[![GitHub Pages](https://img.shields.io/badge/registry-live-10b981?style=flat-square)](https://lightjunction.github.io/asmr-index)
-[![Zero Server](https://img.shields.io/badge/server%20cost-%240%2Fmo-7c3aed?style=flat-square)](https://github.com/LIghtJUNction/asmr)
+[![GitHub Pages](https://img.shields.io/badge/registry-live-10b981?style=flat-square)](https://asmrsh.github.io/asmr-index)
+[![Zero Server](https://img.shields.io/badge/server%20cost-%240%2Fmo-7c3aed?style=flat-square)](https://github.com/asmrsh/asmr)
 
-Official **Sparse Index** for **[asmr](https://github.com/LIghtJUNction/asmr)** — hosted on GitHub Pages with automated PR verification & auto-merge via GitHub Actions.
+Official **Sparse Index** for **[asmr](https://github.com/asmrsh/asmr)** — hosted on GitHub Pages with automated PR verification & auto-merge via GitHub Actions.
 
 ## Layout
 

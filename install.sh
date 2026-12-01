@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 set -eu
 
-INDEX_URL="${ASMR_INDEX_URL:-https://lightjunction.github.io/asmr-index}"
+INDEX_URL="${ASMR_INDEX_URL:-https://asmrsh.github.io/asmr-index}"
 INSTALL_DIR="${ASMR_INSTALL_DIR:-$HOME/.local/bin}"
 
 echo "Fetching latest asmr release metadata from $INDEX_URL/as/mr/asmr ..."
