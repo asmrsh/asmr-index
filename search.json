@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T22:52:46Z",
+  "generated_at": "2026-12-01T23:04:29Z",
   "packages": [
     {
       "name": "asff",
@@ -176,7 +176,7 @@
     },
     {
       "name": "ouroboros",
-      "latest": "0.1.0",
+      "latest": "0.2.0",
       "description": "",
       "repo": "https://github.com/asmrsh/ouroboros",
       "arch": [],
@@ -184,7 +184,8 @@
       "os": [],
       "assembler": [],
       "versions": [
-        "0.1.0"
+        "0.1.0",
+        "0.2.0"
       ]
     },
     {
