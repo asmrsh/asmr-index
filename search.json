@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T21:52:25Z",
+  "generated_at": "2026-12-01T22:14:45Z",
   "packages": [
     {
       "name": "asff",
@@ -164,10 +164,36 @@
       ]
     },
     {
+      "name": "httpd",
+      "latest": "0.1.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/httpd",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
       "name": "jit",
       "latest": "0.1.0",
       "description": "",
       "repo": "https://github.com/asmrsh/jit",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
+      "name": "liveasm",
+      "latest": "0.1.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/liveasm",
       "arch": [],
       "abi": [],
       "os": [],
@@ -194,6 +220,19 @@
       "latest": "0.1.0",
       "description": "",
       "repo": "https://github.com/asmrsh/polyglot",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
+      "name": "rejit",
+      "latest": "0.1.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/rejit",
       "arch": [],
       "abi": [],
       "os": [],
