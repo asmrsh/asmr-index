@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T20:49:03Z",
+  "generated_at": "2026-12-01T20:51:17Z",
   "packages": [
     {
       "name": "asff",
@@ -30,7 +30,7 @@
     },
     {
       "name": "asm-mem",
-      "latest": "0.1.0",
+      "latest": "0.2.0",
       "description": "",
       "repo": "asmrsh/asm-mem",
       "arch": [],
@@ -38,7 +38,8 @@
       "os": [],
       "assembler": [],
       "versions": [
-        "0.1.0"
+        "0.1.0",
+        "0.2.0"
       ]
     },
     {
