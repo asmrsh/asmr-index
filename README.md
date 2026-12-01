@@ -1,0 +1,27 @@
+# `asmr-index`
+
+[![GitHub Pages](https://img.shields.io/badge/registry-live-10b981?style=flat-square)](https://lightjunction.github.io/asmr-index)
+[![Zero Server](https://img.shields.io/badge/server%20cost-%240%2Fmo-7c3aed?style=flat-square)](https://github.com/LIghtJUNction/asmr)
+
+Official **Sparse Index** for **[asmr](https://github.com/LIghtJUNction/asmr)** — hosted on GitHub Pages with automated PR verification & auto-merge via GitHub Actions.
+
+## Layout
+
+```text
+asmr-index/
+├── config.json          # Registry metadata
+├── search.json          # Auto-generated static search index
+├── index.html           # Zero-backend Web Explorer
+├── as/mr/asmr-std       # Sharded NDJSON (1 line per version)
+└── .github/workflows/
+    ├── verify-and-merge.yml
+    └── pages.yml
+```
+
+## Publishing a Package
+
+```bash
+asmr publish
+```
+
+The `asmr` CLI validates namespace prefixes, creates a deterministic `.tar.gz`, publishes a GitHub Release, and opens a PR here. GitHub Actions automatically verifies repository ownership + tarball SHA-256 and merges it.
