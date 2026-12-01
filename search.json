@@ -1,11 +1,32 @@
 {
-  "generated_at": "2026-12-01T19:13:55Z",
+  "generated_at": "2026-12-01T19:29:34Z",
   "packages": [
     {
       "name": "asmr-std",
       "latest": "0.1.0",
       "description": "Official standard library for asmr (x86_64 Linux GNU as: FNV-1a hashing, hex encoding, and syscalls)",
       "repo": "LIghtJUNction/asmr-std",
+      "arch": [
+        "x86_64"
+      ],
+      "abi": [
+        "sysv"
+      ],
+      "os": [
+        "linux"
+      ],
+      "assembler": [
+        "gas"
+      ],
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
+      "name": "clasm",
+      "latest": "0.1.0",
+      "description": "General-purpose CLI framework for x86_64 Linux GAS assembly (argc/argv parsing, flag & subcommand matching, ANSI output)",
+      "repo": "LIghtJUNction/clasm",
       "arch": [
         "x86_64"
       ],
