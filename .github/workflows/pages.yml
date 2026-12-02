@@ -24,6 +24,9 @@ jobs:
           python-version: "3.12"
       - name: Build static search.json
         run: python3 scripts/build_search_index.py
+      - uses: asmrsh/docs-workflow@v1
+        with:
+          output: docs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

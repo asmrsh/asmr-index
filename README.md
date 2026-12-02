@@ -25,3 +25,7 @@ asmr publish
 ```
 
 The `asmr` CLI validates namespace prefixes, creates a deterministic `.tar.gz`, publishes a GitHub Release, and opens a PR here. GitHub Actions automatically verifies repository ownership + tarball SHA-256 and merges it.
+
+## Documentation
+
+[Project documentation](https://asmrsh.github.io/asmr-index/docs/) is generated from this repository.

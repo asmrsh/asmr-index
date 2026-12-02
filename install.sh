@@ -25,5 +25,6 @@ tar -xzf "$TMP/asmr.tar.gz" -C "$TMP"
 BIN=$(find "$TMP" -type f -name asmr | head -n 1)
 mkdir -p "$INSTALL_DIR"
 install -m 755 "$BIN" "$INSTALL_DIR/asmr"
+ln -sfn asmr "$INSTALL_DIR/asmrsh"
 echo "Installed asmr v$VERS to $INSTALL_DIR/asmr"
 echo "Run: export PATH=\"$INSTALL_DIR:\$PATH\" && asmr doctor"
