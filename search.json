@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T09:24:41Z",
+  "generated_at": "2026-12-02T09:52:12Z",
   "packages": [
     {
       "name": "asff",
@@ -19,7 +19,7 @@
     },
     {
       "name": "asmr",
-      "latest": "0.7.1",
+      "latest": "0.7.2",
       "description": "Zero-server, self-hosted assembly package manager written in pure x86_64 assembly",
       "repo": "https://github.com/asmrsh/asmr",
       "arch": [
@@ -47,7 +47,8 @@
         "0.4.1",
         "0.5.0",
         "0.6.0",
-        "0.7.1"
+        "0.7.1",
+        "0.7.2"
       ]
     },
     {
