@@ -1,0 +1,62 @@
+---
+name: asmr-dev
+description: Write, debug, and verify safe zero-libc x86_64 GNU Assembler (`gas`) code in the `asmr` ecosystem. Covers SysV AMD64 ABI invariants, `asff` static safety rules (`S001–S012`, `A001`), COMDAT libraries, and `asmr` CLI workflows.
+---
+
+# `asmr-dev` — Safe x86_64 Assembly Development in `asmr`
+
+## Core Tooling Commands
+
+```sh
+asmr sync                 # Restore deps strictly from asmr.lock (SHA-256 verified, hardlinked into .asmr/)
+asmr upgrade [lib]        # Upgrade all (or one) dep within asmr.toml SemVer Caret ranges & update asmr.lock
+asmr build [--release]    # Incremental zero-config build -> build/<name> or build/lib<name>.a (runs asff check src/)
+asmr build --no-check     # Build while skipping pre-build `asff check src/`
+asmr run [args...]        # Build and execute the current binary package (build/<name>)
+asmr add <lib>[@ver]      # Add or update a library SemVer constraint in asmr.toml and sync (rejects kind="bin")
+asmr api [dir...] > api.inc # Generate .inc interface header with register contracts (in / clobber / ret)
+asmr dup [--min N]        # Scan assembly files for duplicate instruction blocks
+asmr x <bin> [args...]    # Ephemerally execute a binary package (alias: asmrx)
+asmr install <bin>        # Install a binary package to ~/.local/bin
+asff check                # Run static safety verifier (S001-S012, A001, I001, N001, ...)
+asff format               # Format assembly files to canonical 4-space style
+```
+
+## Directory & SemVer Conventions (v0.4.0+)
+
+- **Fixed layout**: `src/*.s` (auto-discovered), `include/` (project headers), `.asmr/include/` & `.asmr/lib/` (`asmr sync`), `build/obj/*.o`, `build/<name>` (`kind="bin"`), `build/lib<name>.a` (`kind="lib"`).
+- **Fixed include search path**: `as -I include -I .asmr/include` — always `.include "linux/syscall.inc"`.
+- **Incremental build**: rebuilds `src/<f>.s` only if `build/obj/<f>.o` is missing or `max(src_mtime, max_inc_mtime) > obj_mtime` (where `max_inc_mtime` covers `include/`, `.asmr/include/`, and `api.inc`).
+- **Flat single-version SemVer**: Caret ranges (`^0.1` = `[0.1.0, 0.2.0)`, `^1.2` = `[1.2.0, 2.0.0)`). Empty range intersection fails hard — never link two versions of the same library into a flat symbol table.
+- **API contracts**: Keep `api.inc` fresh via `asmr api > api.inc` so agents can read register contracts without reading full implementations.
+
+## Non-Negotiable Safety Rules (Verified by `asff`)
+
+1. **Balanced stack & callee-saved registers (`S001`, `S002`, `S003`)**:
+   - Every `pushq` / `subq $N, %rsp` must be balanced before `ret` on ALL control-flow paths.
+   - Save and restore `%rbx`, `%rbp`, `%r12`, `%r13`, `%r14`, `%r15` in strict LIFO order.
+   - Never clobber callee-saved subregisters (`%ebx`, `%bl`, `%r12d`, `%r15b`, etc.) without saving the full 64-bit register.
+2. **Never `ret` from `_start` (`S004`)**:
+   - `_start` has no return address on the stack; always terminate with `LINUX_EXIT` (`60`) or `LINUX_EXIT_GROUP` (`231`).
+3. **`syscall` clobbers `%rcx` and `%r11` (`S005`)**:
+   - Never read `%rcx` or `%r11` after `syscall` without reloading them first (including implicit `%rcx` reads in `rep`/`loop`).
+4. **Immediate `$` prefix (`S006`)**:
+   - Always write `$0`, `$1`, `$LINUX_WRITE` — bare `movq 1, %rax` dereferences memory address `0x1` and segfaults.
+5. **Prepare `%rdx` before `div`/`idiv` (`S007`)**:
+   - Always `xorq %rdx, %rdx` (unsigned) or `cqto` (signed) before `divq`/`idivq`.
+6. **W^X & Privileged Instructions (`S008`, `S009`)**:
+   - Never create writable+executable sections (`"awx"`). Never emit `int $0x80`, `hlt`, `cli`, `sti`.
+7. **No implicit function fallthrough (`S010`)**:
+   - End every function cleanly with `ret`, `jmp`, or `syscall` exit.
+8. **Assembler verification (`A001`)**:
+   - All `.s` and `.inc` files must assemble cleanly with `as --fatal-warnings -I .asmr/include -o /dev/null`.
+
+## Inline Escape Hatch
+
+Only when a deliberate low-level construct triggers a false positive, annotate that single line with `# asff: allow` and explain why.
+
+## Instant Project Orientation (`asmr tree`)
+Before reading source files in an `asmr` project, run:
+- `asmr tree` — view package metadata, locked dependencies, `.include` paths, and every local `src/*.s` function's live register contract (`in / clobber / ret`).
+- `asmr tree --api` — expand every dependency's exported functions & register contracts too (works for both header-only `.inc` libs and compiled `.a` static libs).
+- `asmr tree --deps` — compact dependency tree only.

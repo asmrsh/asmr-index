@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "skills": {
+    "asmr-dev": {
+      "source": "asmrsh/.agents",
+      "sourceType": "github",
+      "skillPath": "skills/asmr-dev/SKILL.md",
+      "computedHash": "9c999c30e670342503e541b88cf424dc51450523b6e4aa35c5c0464f7671903e"
+    },
+    "asmr-init": {
+      "source": "asmrsh/.agents",
+      "sourceType": "github",
+      "skillPath": "skills/asmr-init/SKILL.md",
+      "computedHash": "18d87d9fd00d6cc3daeee1781154c067d6bff4c54969eac81d0585aaf2ca92cb"
+    },
+    "asmr-publish": {
+      "source": "asmrsh/.agents",
+      "sourceType": "github",
+      "skillPath": "skills/asmr-publish/SKILL.md",
+      "computedHash": "e4147a5174bc30fe62e69ac6f085f4a3ddc658329de1217af2c800129bd089fa"
+    }
+  }
+}
