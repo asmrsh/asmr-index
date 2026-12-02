@@ -351,6 +351,12 @@
       return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     }
 
+    function repositoryUrl(repo) {
+      const match = /^(?:https?:\/\/github\.com\/)?([a-z0-9-]+\/[a-z0-9_.-]+)\/?$/i.exec((repo || '').trim());
+      if (!match || /\/\.{1,2}$/.test(match[1])) return '';
+      return `https://github.com/${match[1]}`;
+    }
+
     function render() {
       const q = qEl.value.trim().toLowerCase();
       const pkgs = allPackages.filter(p => {
@@ -374,6 +380,11 @@
       listEl.innerHTML = pkgs.map(p => {
         const shard = shardPath(p.name);
         const cmd = p.name === 'asmr' ? 'asmr update' : `asmr add ${p.name}`;
+        const repo = repositoryUrl(p.repo);
+        const name = esc(p.name);
+        const title = repo
+          ? `<a class="pkg-name" href="${esc(repo)}" target="_blank" rel="noopener">${name}</a>`
+          : `<span class="pkg-name">${name}</span>`;
         const meta = [
           (p.assembler || []).join(','),
           (p.arch || []).join(','),
@@ -385,7 +396,7 @@
           <article class="row">
             <div class="row-head">
               <div class="row-title">
-                <a class="pkg-name" href="https://github.com/${esc(p.repo)}" target="_blank" rel="noopener">${esc(p.name)}</a>
+                ${title}
                 <span class="pkg-ver">v${esc(p.latest)}</span>
               </div>
               <a class="pkg-shard" href="./${esc(shard)}" title="raw NDJSON shard">${esc(shard)}</a>
