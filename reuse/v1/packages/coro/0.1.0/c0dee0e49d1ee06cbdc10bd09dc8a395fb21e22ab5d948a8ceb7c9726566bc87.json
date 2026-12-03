@@ -1,0 +1,1 @@
+{"declared_contract":"in: rdi | clobber: rax | ret: rax","files":[{"kind":"o","name":"coro::coro_create","sha256":"d249d416cdeb328fad649beb33cdcb68080eb0600a7341bfdc2694a6c041804a","size":1448,"url":"https://github.com/asmrsh/coro/releases/download/v0.1.0/reuse-d249d416cdeb328fad649beb33cdcb68080eb0600a7341bfdc2694a6c041804a.o"}],"kind":"function","requires":[]}

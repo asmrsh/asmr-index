@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"gas-macros/.gas_comdat","sha256":"105d3fd5d6336a121cc40caff3b82c9cfc0bbf18abcad6b97291cb5c2d223b44","size":185,"url":"https://github.com/asmrsh/gas-macros/releases/download/v0.1.2/reuse-105d3fd5d6336a121cc40caff3b82c9cfc0bbf18abcad6b97291cb5c2d223b44.inc"}],"kind":"macro","requires":[],"signature":".gas_comdat symbol"}

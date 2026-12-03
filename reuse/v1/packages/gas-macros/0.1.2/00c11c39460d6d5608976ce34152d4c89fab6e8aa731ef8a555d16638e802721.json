@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"gas-macros/gas_nop5","sha256":"c69a763b8c8b150b913dee6fd310d5a9d4bb2a4e74a65f39d616a3b579550326","size":156,"url":"https://github.com/asmrsh/gas-macros/releases/download/v0.1.2/reuse-c69a763b8c8b150b913dee6fd310d5a9d4bb2a4e74a65f39d616a3b579550326.inc"}],"kind":"macro","requires":[],"signature":"gas_nop5"}

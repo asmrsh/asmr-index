@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/linux_syscall0","sha256":"e3bdae31098b0a6abc337fd05dc6262b0c98dfe991c7d6ff04750e973bc7a8d1","size":158,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.0/reuse-e3bdae31098b0a6abc337fd05dc6262b0c98dfe991c7d6ff04750e973bc7a8d1.inc"}],"kind":"macro","requires":[],"signature":"linux_syscall0 nr"}

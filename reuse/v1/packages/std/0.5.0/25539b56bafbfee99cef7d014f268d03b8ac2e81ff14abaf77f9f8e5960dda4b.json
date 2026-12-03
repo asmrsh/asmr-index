@@ -1,0 +1,1 @@
+{"files":[{"kind":"o","name":"std::std_memcpy","sha256":"f33a313c51be60166c4287270cca858e0b93148d72962a98f24482033834ead6","size":808,"url":"https://github.com/asmrsh/std/releases/download/v0.5.0/reuse-f33a313c51be60166c4287270cca858e0b93148d72962a98f24482033834ead6.o"}],"kind":"function","requires":[["mem::mem_memcpy","^0.3"]]}

@@ -1,0 +1,1 @@
+{"declared_contract":"in: rdi | clobber: rax | ret: rax","files":[{"kind":"o","name":"patch::patch_disable","sha256":"421c247204c59ff959a788cc5d7dbd6119257b8754027a30d2050f1b55c94900","size":1000,"url":"https://github.com/asmrsh/patch/releases/download/v0.1.0/reuse-421c247204c59ff959a788cc5d7dbd6119257b8754027a30d2050f1b55c94900.o"}],"kind":"function","requires":[]}

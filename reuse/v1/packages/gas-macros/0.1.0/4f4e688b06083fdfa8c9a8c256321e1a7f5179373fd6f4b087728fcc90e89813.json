@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"gas-macros/gas_rodata_comdat","sha256":"3cd487704219ae602726b2c1ba78244ade1edbe504fc37956296fcbb3ac1fc21","size":192,"url":"https://github.com/asmrsh/gas-macros/releases/download/v0.1.0/reuse-3cd487704219ae602726b2c1ba78244ade1edbe504fc37956296fcbb3ac1fc21.inc"}],"kind":"macro","requires":[],"signature":"gas_rodata_comdat symbol"}

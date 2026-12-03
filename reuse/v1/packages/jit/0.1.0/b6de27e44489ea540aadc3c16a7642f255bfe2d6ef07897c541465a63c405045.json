@@ -1,0 +1,1 @@
+{"declared_contract":"in: rdi | clobber: rax | ret: rax","files":[{"kind":"o","name":"jit::jit_add_rax_rsi","sha256":"af07a733993e273ad910163f8fdfaf245081036e70639ddee7eb466121e85410","size":2512,"url":"https://github.com/asmrsh/jit/releases/download/v0.1.0/reuse-af07a733993e273ad910163f8fdfaf245081036e70639ddee7eb466121e85410.o"}],"kind":"function","requires":[]}

@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"gas-macros/gas_equ","sha256":"b71f7fc680a02bf292788b63119b1dbc2b9b87f8fe9021a6b33c8ea5b482937c","size":198,"url":"https://github.com/asmrsh/gas-macros/releases/download/v0.1.2/reuse-b71f7fc680a02bf292788b63119b1dbc2b9b87f8fe9021a6b33c8ea5b482937c.inc"}],"kind":"macro","requires":[],"signature":"gas_equ prefix, pairs:vararg"}

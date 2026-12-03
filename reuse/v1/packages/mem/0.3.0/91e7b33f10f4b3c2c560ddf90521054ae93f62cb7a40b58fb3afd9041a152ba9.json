@@ -1,0 +1,1 @@
+{"declared_contract":"in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax","files":[{"kind":"o","name":"mem::mem_streq","sha256":"4e1929abe3dfebf2af956e4eb87d61fc78c543171b9d556ffc914e19921aec3a","size":680,"url":"https://github.com/asmrsh/mem/releases/download/v0.3.0/reuse-4e1929abe3dfebf2af956e4eb87d61fc78c543171b9d556ffc914e19921aec3a.o"}],"kind":"function","requires":[]}
