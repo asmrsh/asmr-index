@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T22:25:18Z",
+  "generated_at": "2026-12-03T22:30:44Z",
   "packages": [
     {
       "name": "aigate",
@@ -43,7 +43,7 @@
     },
     {
       "name": "asmr",
-      "latest": "0.10.6",
+      "latest": "0.10.7",
       "description": "Zero-server, self-hosted assembly package manager written in pure x86_64 assembly",
       "repo": "https://github.com/asmrsh/asmr",
       "arch": [
@@ -80,7 +80,8 @@
         "0.10.2",
         "0.10.3",
         "0.10.5",
-        "0.10.6"
+        "0.10.6",
+        "0.10.7"
       ]
     },
     {
