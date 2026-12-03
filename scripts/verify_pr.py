@@ -166,6 +166,24 @@ def verify_tarball(url: str, expected_sha256: str, entry: dict) -> None:
             verify_manifest(tf, entry)
 
 
+def unique_json_keys(pairs: list[tuple[str, object]]) -> dict:
+    values = {}
+    for key, value in pairs:
+        if key in values:
+            raise RuntimeError(f"Duplicate JSON key in registry entry: {key}")
+        values[key] = value
+    return values
+
+
+def parse_shard(data: str) -> list[dict]:
+    rows = [json.loads(line, object_pairs_hook=unique_json_keys)
+            for line in data.splitlines() if line.strip()]
+    for row in rows:
+        if not isinstance(row, dict) or type(row.get("yanked", False)) is not bool:
+            raise RuntimeError("A package entry must be an object with a boolean yanked flag")
+    return rows
+
+
 def load_base_entries(base_ref: str, rel: str) -> list[dict] | None:
     res = subprocess.run(
         ["git", "show", f"{base_ref}:{rel}"],
@@ -174,8 +192,7 @@ def load_base_entries(base_ref: str, rel: str) -> list[dict] | None:
     )
     if res.returncode != 0:
         return None
-    lines = [l.strip() for l in res.stdout.splitlines() if l.strip()]
-    return [json.loads(l) for l in lines]
+    return parse_shard(res.stdout)
 
 
 def list_base_packages(base_ref: str) -> dict[str, str]:

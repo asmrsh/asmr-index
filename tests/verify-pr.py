@@ -36,6 +36,12 @@ def check_archive(entry, contents):
 
 
 class VerifyPackage(unittest.TestCase):
+    def test_reject_ambiguous_shard_records(self):
+        with self.assertRaisesRegex(RuntimeError, "Duplicate JSON key"):
+            verify.parse_shard('{"yanked":true,"yanked":false}')
+        with self.assertRaisesRegex(RuntimeError, "boolean"):
+            verify.parse_shard('{"yanked":"false"}')
+
     def test_matching_release(self):
         self.assertEqual(verify.get_dist(ENTRY, "owner/widget"), (ENTRY["dl"], ENTRY["cksum"]))
         for filename in ("./asmr.toml", "widget-1.2.3/asmr.toml"):

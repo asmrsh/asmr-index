@@ -39,6 +39,11 @@ underscore-separated word. Each request returns at most 32 names and versions.
 `reuse/v1/symbols/` holds exact-name queries, sharded by the first two hex
 characters of the symbol name's SHA-256. Each matching package and version
 points to a content-addressed JSON record under `reuse/v1/packages/`.
+Withdrawn versions are omitted from the deployed package and symbol shards,
+qualified lookups and search pages. Git retains the release history for review
+and unyanking. Existing lockfiles continue to restore their hashed artifacts
+while those assets remain available.
+
 These records list linkable ELF objects or GAS macro includes and their direct
 requirements. Implementation bytes are served from versioned release assets.
 Use ASMR's `reuse plan` command to preview the closure and download size.

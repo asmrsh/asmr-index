@@ -2,12 +2,15 @@
 """Build qualified export lookups and paged discovery from the exact symbol index."""
 
 import argparse
+from functools import lru_cache
 import hashlib
 from itertools import groupby, islice
 import json
 from pathlib import Path
 import sqlite3
 import tempfile
+
+from build_search_index import package_shards
 
 PAGE_SIZE = 32
 
@@ -17,11 +20,28 @@ def write_json(path: Path, value) -> None:
     path.write_text(json.dumps(value, separators=(",", ":")) + "\n")
 
 
-def collect(root: Path, db: sqlite3.Connection) -> None:
+def project_releases(registry: Path, db: sqlite3.Connection) -> None:
+    db.execute("""CREATE TABLE releases (
+        package TEXT, version TEXT, active INTEGER,
+        PRIMARY KEY (package, version)
+    ) WITHOUT ROWID""")
+    for path, rows in package_shards(registry):
+        records = [(row["name"], row["vers"], not row.get("yanked", False)) for row in rows]
+        db.executemany("INSERT INTO releases VALUES (?, ?, ?)", records)
+        if not all(record[2] for record in records):
+            path.write_text("".join(json.dumps(row, separators=(",", ":")) + "\n"
+                                    for row, record in zip(rows, records) if record[2]))
+
+
+def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
     db.execute("""CREATE TABLE hits (
         term TEXT, symbol TEXT, package TEXT, version TEXT,
         PRIMARY KEY (term, symbol, package)
     ) WITHOUT ROWID""")
+    @lru_cache(maxsize=64)
+    def releases(package):
+        return dict(db.execute("SELECT version, active FROM releases WHERE package = ?", (package,)))
+
     for source in (root / "symbols").glob("*/*.json"):
         symbol = source.stem
         rows = json.loads(source.read_bytes())
@@ -29,6 +49,13 @@ def collect(root: Path, db: sqlite3.Connection) -> None:
         terms = {symbol[start:end].lower() for start in starts
                  for end in range(start + 1, len(symbol) + 1)}
         for package, versions in rows.items():
+            if publish:
+                registered = releases(package)
+                unknown = versions.keys() - registered.keys()
+                if unknown:
+                    raise ValueError(f"{package}::{symbol}: unregistered versions {', '.join(sorted(unknown))}")
+                versions = {v: key for v, key in versions.items() if registered[v]}
+                rows[package] = versions
             if not versions:
                 continue
             key = hashlib.sha256(f"{package}::{symbol}".encode()).hexdigest()
@@ -36,6 +63,8 @@ def collect(root: Path, db: sqlite3.Connection) -> None:
             latest = max(versions, key=lambda v: tuple(map(int, v.split("."))))
             db.executemany("INSERT INTO hits VALUES (?, ?, ?, ?)",
                            ((term, symbol, package, latest) for term in terms))
+        if publish:
+            write_json(source, {package: versions for package, versions in rows.items() if versions})
     db.commit()
 
 
@@ -61,12 +90,16 @@ def write_search(root: Path, db: sqlite3.Connection) -> int:
     return count
 
 
-def build(root: Path) -> int:
+def build(root: Path, publish: bool = False) -> int:
     # Deployment generates these outputs on a fresh checkout.
+    if publish and root.parts[-2:] != ("reuse", "v1"):
+        raise ValueError("--publish expects the registry's reuse/v1 directory")
     with tempfile.TemporaryDirectory() as temporary:
         db = sqlite3.connect(Path(temporary) / "hits.sqlite")
         try:
-            collect(root, db)
+            if publish:
+                project_releases(root.resolve().parent.parent, db)
+            collect(root, db, publish)
             count = write_search(root, db)
         finally:
             db.close()
@@ -78,4 +111,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     default = Path(__file__).resolve().parent.parent / "reuse/v1"
     parser.add_argument("--root", type=Path, default=default)
-    print(f"Built API discovery pages for {build(parser.parse_args().root)} terms.")
+    parser.add_argument("--publish", action="store_true",
+                        help="filter withdrawn versions from the served shards in a disposable checkout")
+    args = parser.parse_args()
+    print(f"Built API discovery pages for {build(args.root, args.publish)} terms.")

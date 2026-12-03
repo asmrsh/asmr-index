@@ -5,41 +5,41 @@ import datetime
 import json
 from pathlib import Path
 
-from verify_pr import is_valid_shard_path
+from verify_pr import is_valid_shard_path, parse_shard
 
 ROOT = Path(__file__).resolve().parent.parent
 SHARD_PATTERNS = ("1/*", "2/*", "3/*/*", "??/??/*")
 
 
+def package_shards(root: Path):
+    for pattern in SHARD_PATTERNS:
+        for path in sorted(root.glob(pattern)):
+            if not is_valid_shard_path(path.relative_to(root).as_posix()):
+                continue
+            yield path, parse_shard(path.read_text(encoding="utf-8"))
+
+
 def main() -> None:
     packages = []
-    for pattern in SHARD_PATTERNS:
-        for path in sorted(ROOT.glob(pattern)):
-            if not is_valid_shard_path(path.relative_to(ROOT).as_posix()):
-                continue
-            entries = [
-                json.loads(line)
-                for line in path.read_text(encoding="utf-8").splitlines()
-                if line.strip()
-            ]
-            if not entries:
-                continue
-            active = [e for e in entries if not e.get("yanked", False)]
-            latest = active[-1] if active else entries[-1]
-            target = latest.get("target", {})
-            packages.append(
-                {
-                    "name": latest["name"],
-                    "latest": latest["vers"],
-                    "description": latest.get("description") or "",
-                    "repo": latest["repo"],
-                    "arch": target.get("arch", []),
-                    "abi": target.get("abi", []),
-                    "os": target.get("os", []),
-                    "assembler": target.get("assembler", []),
-                    "versions": [e["vers"] for e in entries],
-                }
-            )
+    for _, entries in package_shards(ROOT):
+        active = [e for e in entries if not e.get("yanked", False)]
+        if not active:
+            continue
+        latest = active[-1]
+        target = latest.get("target", {})
+        packages.append(
+            {
+                "name": latest["name"],
+                "latest": latest["vers"],
+                "description": latest.get("description") or "",
+                "repo": latest["repo"],
+                "arch": target.get("arch", []),
+                "abi": target.get("abi", []),
+                "os": target.get("os", []),
+                "assembler": target.get("assembler", []),
+                "versions": [e["vers"] for e in active],
+            }
+        )
 
     packages.sort(key=lambda p: p["name"])
     out = {
