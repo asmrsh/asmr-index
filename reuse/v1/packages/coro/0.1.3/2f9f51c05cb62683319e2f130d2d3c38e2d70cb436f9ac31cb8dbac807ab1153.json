@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"coro/CORO_DEFAULT_STACK","sha256":"849a6a6f790bf6f6eb71b389278cc9ce6b648dae83967f02a04138039b44d8c4","size":65,"url":"https://github.com/asmrsh/coro/releases/download/v0.1.3/reuse-849a6a6f790bf6f6eb71b389278cc9ce6b648dae83967f02a04138039b44d8c4.inc"}],"kind":"constant","requires":[],"value":"65536"}
