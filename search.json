@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T23:14:16Z",
+  "generated_at": "2026-12-03T23:20:42Z",
   "packages": [
     {
       "name": "aigate",
@@ -100,7 +100,7 @@
     },
     {
       "name": "clasm",
-      "latest": "0.4.0",
+      "latest": "0.4.1",
       "description": "",
       "repo": "https://github.com/asmrsh/clasm",
       "arch": [],
@@ -111,7 +111,8 @@
         "0.1.0",
         "0.2.0",
         "0.3.0",
-        "0.4.0"
+        "0.4.0",
+        "0.4.1"
       ]
     },
     {
@@ -148,7 +149,7 @@
     },
     {
       "name": "hotplug",
-      "latest": "0.1.2",
+      "latest": "0.1.3",
       "description": "Pure x86_64 GAS assembly seamless hot-reload & on-demand lazy-materialization engine (zero libc)",
       "repo": "https://github.com/asmrsh/hotplug",
       "arch": [
@@ -166,12 +167,13 @@
       "versions": [
         "0.1.0",
         "0.1.1",
-        "0.1.2"
+        "0.1.2",
+        "0.1.3"
       ]
     },
     {
       "name": "httpd",
-      "latest": "0.1.1",
+      "latest": "0.1.2",
       "description": "Pure x86_64 GAS assembly coroutine-powered non-blocking epoll HTTP/1.1 server library (zero libc)",
       "repo": "https://github.com/asmrsh/httpd",
       "arch": [
@@ -188,7 +190,8 @@
       ],
       "versions": [
         "0.1.0",
-        "0.1.1"
+        "0.1.1",
+        "0.1.2"
       ]
     },
     {
