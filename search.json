@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T22:19:36Z",
+  "generated_at": "2026-12-03T22:25:18Z",
   "packages": [
     {
       "name": "aigate",
@@ -145,7 +145,7 @@
     },
     {
       "name": "hotplug",
-      "latest": "0.1.1",
+      "latest": "0.1.2",
       "description": "Pure x86_64 GAS assembly seamless hot-reload & on-demand lazy-materialization engine (zero libc)",
       "repo": "https://github.com/asmrsh/hotplug",
       "arch": [
@@ -162,7 +162,8 @@
       ],
       "versions": [
         "0.1.0",
-        "0.1.1"
+        "0.1.1",
+        "0.1.2"
       ]
     },
     {
