@@ -3,30 +3,25 @@
 
 import datetime
 import json
-import os
 from pathlib import Path
 
+from verify_pr import is_valid_shard_path
+
 ROOT = Path(__file__).resolve().parent.parent
-SKIP_DIRS = {".git", ".github", ".agents", "scripts", "reuse"}
-SKIP_FILES = {"config.json", "search.json", "index.html", "README.md", "install.sh", "LICENSE", ".nojekyll", "skills-lock.json"}
+SHARD_PATTERNS = ("1/*", "2/*", "3/*/*", "??/??/*")
 
 
 def main() -> None:
     packages = []
-    for dirpath, dirnames, filenames in os.walk(ROOT):
-        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
-        rel_dir = Path(dirpath).relative_to(ROOT)
-        if str(rel_dir) == ".":
-            continue
-        for fname in sorted(filenames):
-            if fname in SKIP_FILES or fname.startswith("."):
+    for pattern in SHARD_PATTERNS:
+        for path in sorted(ROOT.glob(pattern)):
+            if not is_valid_shard_path(path.relative_to(ROOT).as_posix()):
                 continue
-            fpath = Path(dirpath) / fname
-            entries = []
-            for line in fpath.read_text(encoding="utf-8").splitlines():
-                line = line.strip()
-                if line:
-                    entries.append(json.loads(line))
+            entries = [
+                json.loads(line)
+                for line in path.read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            ]
             if not entries:
                 continue
             active = [e for e in entries if not e.get("yanked", False)]
