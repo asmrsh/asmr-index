@@ -1,6 +1,6 @@
 ---
 name: asmr-dev
-description: Write, debug, and verify safe zero-libc x86_64 GNU Assembler (`gas`) code in the `asmr` ecosystem. Covers SysV AMD64 ABI invariants, `asff` static safety rules (`S001–S012`, `A001`), COMDAT libraries, and `asmr` CLI workflows.
+description: Develop and verify zero-libc x86_64 GNU assembly in ASMR. Covers token-saving GAS macros, COMDAT libraries, the SysV ABI, and asff checks.
 ---
 
 # `asmr-dev` — Safe x86_64 Assembly Development in `asmr`
@@ -29,6 +29,17 @@ asff format               # Format assembly files to canonical 4-space style
 - **Incremental build**: rebuilds `src/<f>.s` only if `build/obj/<f>.o` is missing or `max(src_mtime, max_inc_mtime) > obj_mtime` (where `max_inc_mtime` covers `include/`, `.asmr/include/`, and `api.inc`).
 - **Flat single-version SemVer**: Caret ranges (`^0.1` = `[0.1.0, 0.2.0)`, `^1.2` = `[1.2.0, 2.0.0)`). Empty range intersection fails hard — never link two versions of the same library into a flat symbol table.
 - **API contracts**: Keep `api.inc` fresh via `asmr api > api.inc` so agents can read register contracts without reading full implementations.
+
+## Prefer GNU as macros for repetition
+
+- Reuse the registry package [`gas-macros`](https://github.com/asmrsh/gas-macros) before defining another shared macro.
+  - `gas-macros/elf.inc` provides `.gas_comdat symbol` and `.gas_rodata_comdat symbol`. Keep `.globl` and the entry label visible for source tools.
+  - `gas-macros/equ.inc` provides `gas_equ PREFIX_, "NAME, value", ...` and `gas_enum PREFIX_, first, NAME, ...`. Keep ABI values explicit when grouping obscures them.
+  - `gas-macros/nop.inc` provides `gas_nop5` and `gas_nop8` for exact 5- and 8-byte padding.
+- Check existing package APIs too. `linux/syscall.inc` has `linux_syscall0` through `linux_syscall3`, `std/syscall.inc` has `std_write` and `std_exit`, and `clasm/args.inc` has `clasm_parse_argc_argv`.
+- Extract repeated setup, dispatch and declarations into named GAS `.macro` definitions. Use `.irp` for short lists of identical expansions. Keep ordinary instructions, distinct control flow and register effects readable at the call site. Use GAS syntax directly.
+- Count tokens before and after with the agent's tokenizer. Include imports, calls and the shared macro definitions once in the measured context. Keep the extraction if it saves tokens and a reader can infer its purpose from the name and arguments.
+- For a mechanical rewrite, assemble both versions and compare code, data, relocations and public symbols. Run `asff check`, `asff format --check` and the project's build/tests. When changing a public header, compare its generated API as well.
 
 ## Non-Negotiable Safety Rules (Verified by `asff`)
 

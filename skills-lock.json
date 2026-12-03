@@ -5,7 +5,7 @@
       "source": "asmrsh/.agents",
       "sourceType": "github",
       "skillPath": "skills/asmr-dev/SKILL.md",
-      "computedHash": "9c999c30e670342503e541b88cf424dc51450523b6e4aa35c5c0464f7671903e"
+      "computedHash": "274b0997e324f9e8225983a63c24612a975cff43ad19dcc5ac230584d8a110d3"
     },
     "asmr-init": {
       "source": "asmrsh/.agents",
