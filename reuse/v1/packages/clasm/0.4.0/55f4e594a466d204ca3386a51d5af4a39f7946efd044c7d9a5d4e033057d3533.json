@@ -1,0 +1,1 @@
+{"files":[{"kind":"o","name":"clasm::clasm_get_opt","sha256":"40e080ff030f9bcf29ceff43ad3c7ae8a75cdef57a5292a2ffb5cc31e87d27c6","size":888,"url":"https://github.com/asmrsh/clasm/releases/download/v0.4.0/reuse-40e080ff030f9bcf29ceff43ad3c7ae8a75cdef57a5292a2ffb5cc31e87d27c6.o"}],"requires":[["clasm::clasm_streq",""]]}

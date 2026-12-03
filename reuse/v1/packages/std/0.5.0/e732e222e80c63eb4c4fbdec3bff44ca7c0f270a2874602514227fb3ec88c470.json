@@ -1,0 +1,1 @@
+{"files":[{"kind":"o","name":"std::std_streq","sha256":"99081835d805a473666e59d547255d21bba20c5f78324f2eeb585cbd1ca809ad","size":808,"url":"https://github.com/asmrsh/std/releases/download/v0.5.0/reuse-99081835d805a473666e59d547255d21bba20c5f78324f2eeb585cbd1ca809ad.o"}],"requires":[["mem::mem_streq","^0.3"]]}

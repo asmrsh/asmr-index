@@ -1,0 +1,1 @@
+{"files":[{"kind":"o","name":"mem::mem_ends_with","sha256":"a8533aa7d20687851c81a301ee46babbf5ca238ba0cd288ade48ec150695a494","size":864,"url":"https://github.com/asmrsh/mem/releases/download/v0.3.0/reuse-a8533aa7d20687851c81a301ee46babbf5ca238ba0cd288ade48ec150695a494.o"}],"requires":[["mem::mem_streq",""]]}

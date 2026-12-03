@@ -1,0 +1,1 @@
+{"files":[{"kind":"o","name":"std::std_write_file","sha256":"f509ef19057f32b3b20b6a07279e6c7cf96b31de2dc61901f172fd5e830702be","size":832,"url":"https://github.com/asmrsh/std/releases/download/v0.5.0/reuse-f509ef19057f32b3b20b6a07279e6c7cf96b31de2dc61901f172fd5e830702be.o"}],"requires":[["std::std_write_file_flags",""]]}

@@ -11,6 +11,15 @@ description: Package, verify, release, and index a package (`lib` or `bin`) into
 2. Verify `asmr.toml` has accurate `name`, `version`, `kind` (`"lib"` or `"bin"`), `symbol_prefix` (for libs), and `repository`.
 3. For `kind = "bin"`, verify `asmr build` produces a working zero-libc static ELF binary.
 
+## Publish function and macro artifacts
+
+For a sparse-capable library release, generate assets with ASMR's
+`scripts/publish-reuse.py` after syncing its build dependencies. Publish its
+versioned object assets, verify their SHA-256, then register the resulting JSON
+under `asmr-index/reuse/v1`. The ordinary package release still supplies the
+full library. See ASMR's README for publisher arguments and declarations for
+hidden requirements or explicit aliases.
+
 ## Release Steps
 
 1. Commit and tag `v<version>` on `main` and push:

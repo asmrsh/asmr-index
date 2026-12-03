@@ -29,3 +29,12 @@ The `asmr` CLI validates namespace prefixes, creates a deterministic `.tar.gz`, 
 ## Documentation
 
 [Project documentation](https://asmrsh.github.io/asmr-index/docs/) is generated from this repository.
+
+### Sparse export index
+
+`reuse/v1/symbols/` holds exact-name queries, sharded by the first two hex
+characters of the symbol name's SHA-256. Each matching package and version
+points to a content-addressed JSON record under `reuse/v1/packages/`.
+These records list linkable ELF objects or GAS macro includes and their direct
+requirements. Implementation bytes are served from versioned release assets.
+Use ASMR's `reuse plan` command to preview the closure and download size.

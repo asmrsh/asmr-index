@@ -30,6 +30,16 @@ asff format               # Format assembly files to canonical 4-space style
 - **Flat single-version SemVer**: Caret ranges (`^0.1` = `[0.1.0, 0.2.0)`, `^1.2` = `[1.2.0, 2.0.0)`). Empty range intersection fails hard — never link two versions of the same library into a flat symbol table.
 - **API contracts**: Keep `api.inc` fresh via `asmr api > api.inc` so agents can read register contracts without reading full implementations.
 
+## Reuse a single function or macro
+
+Before writing a new routine with a known interface, query its exact export name
+with `asmr reuse find <symbol>`. Use `asmr reuse plan <package>::<symbol>` to
+see the dependency closure and download size, then `asmr reuse add` to install
+the chosen export. Use normal GAS calls and the reported macro include path
+`asmr-reuse/<package>/<macro>.inc`. Commit `asmr.reuse.lock` and restore it
+with `asmr sync`. Use `asmr reuse scan --staged` for verified GAS templates.
+This workflow uses ASMR 0.10 or later.
+
 ## Prefer GNU as macros for repetition
 
 - Reuse the registry package [`gas-macros`](https://github.com/asmrsh/gas-macros) before defining another shared macro.
