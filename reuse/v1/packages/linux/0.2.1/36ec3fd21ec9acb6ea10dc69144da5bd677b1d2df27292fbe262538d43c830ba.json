@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_GETGID","sha256":"53c7e00c18fb047362b5a5aa1825c3800345a7c1b54eba927dafcf16b1295514","size":51,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-53c7e00c18fb047362b5a5aa1825c3800345a7c1b54eba927dafcf16b1295514.inc"}],"kind":"constant","requires":[],"value":"104"}

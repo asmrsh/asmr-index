@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_PROT_EXEC","sha256":"ce51a5093ab4bd2eacf5952dff04b4b8fab4b037a94e51d57574444513f9892a","size":55,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-ce51a5093ab4bd2eacf5952dff04b4b8fab4b037a94e51d57574444513f9892a.inc"}],"kind":"constant","requires":[],"value":"4"}

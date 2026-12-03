@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_O_CLOEXEC","sha256":"3f7600ba22b07f0b4a9cbb434ec10757fcc783f6ec44c971d6d87843a0775429","size":60,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-3f7600ba22b07f0b4a9cbb434ec10757fcc783f6ec44c971d6d87843a0775429.inc"}],"kind":"constant","requires":[],"value":"524288"}

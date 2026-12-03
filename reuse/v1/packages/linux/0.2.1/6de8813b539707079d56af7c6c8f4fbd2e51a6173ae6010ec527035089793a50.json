@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_SHUTDOWN","sha256":"ba7cca0f738e3ad9cde9e36a969dd8125b0856c68864bc6db6905ceb08cf8147","size":54,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-ba7cca0f738e3ad9cde9e36a969dd8125b0856c68864bc6db6905ceb08cf8147.inc"}],"kind":"constant","requires":[],"value":"48"}

@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_ETIMEDOUT","sha256":"658cafc55b782efbc54ebb3760dbfc2616c745dc722d54ae2eec4d597268adc8","size":57,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-658cafc55b782efbc54ebb3760dbfc2616c745dc722d54ae2eec4d597268adc8.inc"}],"kind":"constant","requires":[],"value":"110"}

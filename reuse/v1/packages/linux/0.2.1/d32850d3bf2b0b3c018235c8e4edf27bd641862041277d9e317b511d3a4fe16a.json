@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_MUNMAP","sha256":"1fd3bae8d01f53589ab00ce66162a531d2a233e5925a9ad08e5c1b217d4c49df","size":50,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-1fd3bae8d01f53589ab00ce66162a531d2a233e5925a9ad08e5c1b217d4c49df.inc"}],"kind":"constant","requires":[],"value":"11"}

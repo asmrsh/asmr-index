@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_MAP_SHARED","sha256":"bed6c16b82ba15966de1858376c0a66816f01ab49918ed8544ed0765698ba0c4","size":57,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-bed6c16b82ba15966de1858376c0a66816f01ab49918ed8544ed0765698ba0c4.inc"}],"kind":"constant","requires":[],"value":"1"}

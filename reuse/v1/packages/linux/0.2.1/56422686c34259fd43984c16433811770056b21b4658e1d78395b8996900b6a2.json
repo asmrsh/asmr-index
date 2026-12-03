@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_AT_FDCWD","sha256":"76315e14f20b6d7597e4fb4155e4e1f6c379c331b6db7b7decf93f890ae24c9d","size":56,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-76315e14f20b6d7597e4fb4155e4e1f6c379c331b6db7b7decf93f890ae24c9d.inc"}],"kind":"constant","requires":[],"value":"-100"}

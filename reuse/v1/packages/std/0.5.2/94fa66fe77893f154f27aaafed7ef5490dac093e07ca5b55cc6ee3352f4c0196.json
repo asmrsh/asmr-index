@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"std/STD_O_APPEND","sha256":"dfbd9812963f5b1cc0239f9236b94118836746dbf26e96c84a777c7059f2321d","size":52,"url":"https://github.com/asmrsh/std/releases/download/v0.5.2/reuse-dfbd9812963f5b1cc0239f9236b94118836746dbf26e96c84a777c7059f2321d.inc"}],"kind":"constant","requires":[],"value":"1024"}

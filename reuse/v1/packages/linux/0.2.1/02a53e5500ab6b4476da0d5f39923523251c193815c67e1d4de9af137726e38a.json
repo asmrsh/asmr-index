@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_EBADF","sha256":"1c29474dc488a55187de5bf0e28e919f8c14151e18e4a63cb1b2ccc4c2360f80","size":47,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-1c29474dc488a55187de5bf0e28e919f8c14151e18e4a63cb1b2ccc4c2360f80.inc"}],"kind":"constant","requires":[],"value":"9"}

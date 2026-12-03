@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_EPIPE","sha256":"554891c2af6440b4b68d092a3872b1392d22a80473ad0a68a5c61d8d8105f530","size":48,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-554891c2af6440b4b68d092a3872b1392d22a80473ad0a68a5c61d8d8105f530.inc"}],"kind":"constant","requires":[],"value":"32"}

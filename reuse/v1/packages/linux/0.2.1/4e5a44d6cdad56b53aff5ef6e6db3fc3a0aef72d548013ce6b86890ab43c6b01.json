@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_MPROTECT","sha256":"521c3877257753ac3d76d676926116192616c05dcfb33dd1ee02aa704a2f42e9","size":54,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-521c3877257753ac3d76d676926116192616c05dcfb33dd1ee02aa704a2f42e9.inc"}],"kind":"constant","requires":[],"value":"10"}

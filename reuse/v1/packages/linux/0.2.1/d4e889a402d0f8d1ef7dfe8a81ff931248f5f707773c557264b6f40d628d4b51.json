@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_WAIT4","sha256":"745a69a62465df108240aacff20a3258a0fd5b9d043310702ab993daa30f0173","size":48,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-745a69a62465df108240aacff20a3258a0fd5b9d043310702ab993daa30f0173.inc"}],"kind":"constant","requires":[],"value":"61"}

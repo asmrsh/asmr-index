@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T23:40:51Z",
+  "generated_at": "2026-12-03T23:50:17Z",
   "packages": [
     {
       "name": "aigate",
@@ -42,7 +42,7 @@
     },
     {
       "name": "asmr",
-      "latest": "0.10.9",
+      "latest": "0.10.10",
       "description": "Zero-server, self-hosted assembly package manager written in pure x86_64 assembly",
       "repo": "https://github.com/asmrsh/asmr",
       "arch": [
@@ -82,7 +82,8 @@
         "0.10.6",
         "0.10.7",
         "0.10.8",
-        "0.10.9"
+        "0.10.9",
+        "0.10.10"
       ]
     },
     {
@@ -227,7 +228,7 @@
     },
     {
       "name": "linux",
-      "latest": "0.2.0",
+      "latest": "0.2.1",
       "description": "",
       "repo": "https://github.com/asmrsh/linux",
       "arch": [],
@@ -235,7 +236,8 @@
       "os": [],
       "assembler": [],
       "versions": [
-        "0.2.0"
+        "0.2.0",
+        "0.2.1"
       ]
     },
     {
@@ -345,7 +347,7 @@
     },
     {
       "name": "std",
-      "latest": "0.5.1",
+      "latest": "0.5.2",
       "description": "",
       "repo": "https://github.com/asmrsh/std",
       "arch": [],
@@ -354,7 +356,8 @@
       "assembler": [],
       "versions": [
         "0.5.0",
-        "0.5.1"
+        "0.5.1",
+        "0.5.2"
       ]
     },
     {

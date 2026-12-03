@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_EBUSY","sha256":"86c93360f5cf8d4e9ddbd58cca6eabfc4e7249aa283e1d5dd16674abb44aa9b3","size":48,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-86c93360f5cf8d4e9ddbd58cca6eabfc4e7249aa283e1d5dd16674abb44aa9b3.inc"}],"kind":"constant","requires":[],"value":"16"}

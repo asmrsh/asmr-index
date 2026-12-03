@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_GETRANDOM","sha256":"045dcf8d280f5adeec53dd1460cbc5389bb8f2567d809d8c20a8e823783c3333","size":57,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-045dcf8d280f5adeec53dd1460cbc5389bb8f2567d809d8c20a8e823783c3333.inc"}],"kind":"constant","requires":[],"value":"318"}

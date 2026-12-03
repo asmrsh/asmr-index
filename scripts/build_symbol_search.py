@@ -68,25 +68,38 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
     db.commit()
 
 
+def write_pages(root: Path, query: str, hits) -> None:
+    key = hashlib.sha256(query.encode()).hexdigest()
+    bucket = root / "search" / key[:2] / key
+    page = 1
+    current = list(islice(hits, PAGE_SIZE))
+    while current:
+        following = list(islice(hits, PAGE_SIZE))
+        record = {
+            "results": [{"export": f"{pkg}::{symbol}", "version": ver}
+                        for _, symbol, pkg, ver in current],
+            "next_page": page + 1 if following else None,
+        }
+        write_json(bucket / f"{page}.json", record)
+        current = following
+        page += 1
+
+
 def write_search(root: Path, db: sqlite3.Connection) -> int:
     count = 0
     query = db.execute("SELECT term, symbol, package, version FROM hits ORDER BY term, symbol, package")
     for term, hits in groupby(query, key=lambda hit: hit[0]):
+        write_pages(root, term, hits)
         count += 1
-        key = hashlib.sha256(term.encode()).hexdigest()
-        bucket = root / "search" / key[:2] / key
-        page = 1
-        current = list(islice(hits, PAGE_SIZE))
-        while current:
-            following = list(islice(hits, PAGE_SIZE))
-            record = {
-                "results": [{"export": f"{pkg}::{symbol}", "version": ver}
-                            for _, symbol, pkg, ver in current],
-                "next_page": page + 1 if following else None,
-            }
-            write_json(bucket / f"{page}.json", record)
-            current = following
-            page += 1
+
+    query = db.execute("SELECT term, symbol, package, version FROM hits ORDER BY package, term, symbol")
+    for (package, term), hits in groupby(query, key=lambda hit: (hit[2], hit[0])):
+        write_pages(root, f"{package}::{term}", hits)
+
+    query = db.execute("""SELECT term, symbol, package, version FROM hits
+                          WHERE term = lower(symbol) ORDER BY package, symbol""")
+    for package, hits in groupby(query, key=lambda hit: hit[2]):
+        write_pages(root, f"{package}::", hits)
     return count
 
 

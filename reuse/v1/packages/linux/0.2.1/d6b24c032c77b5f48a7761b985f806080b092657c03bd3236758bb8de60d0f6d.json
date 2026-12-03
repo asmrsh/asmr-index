@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_MADVISE","sha256":"cf7d942e3c8b96d56016bbd5cb0022b0ebe029dc3d12bba4b528e3e6778bd44a","size":52,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-cf7d942e3c8b96d56016bbd5cb0022b0ebe029dc3d12bba4b528e3e6778bd44a.inc"}],"kind":"constant","requires":[],"value":"28"}

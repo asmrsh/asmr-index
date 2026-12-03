@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_PROT_READ","sha256":"2f2f67c08184e8d8aa18eea99f5765a284dade3b6cc8969477e25a801fab458b","size":55,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-2f2f67c08184e8d8aa18eea99f5765a284dade3b6cc8969477e25a801fab458b.inc"}],"kind":"constant","requires":[],"value":"1"}

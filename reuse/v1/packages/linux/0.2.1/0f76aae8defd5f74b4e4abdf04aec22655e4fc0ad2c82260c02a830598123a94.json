@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_STDERR","sha256":"c0349e3bf9d1921da2b3da19c9d8f3d5ec0dba3c9161c5b64647bb8d507e060f","size":49,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-c0349e3bf9d1921da2b3da19c9d8f3d5ec0dba3c9161c5b64647bb8d507e060f.inc"}],"kind":"constant","requires":[],"value":"2"}

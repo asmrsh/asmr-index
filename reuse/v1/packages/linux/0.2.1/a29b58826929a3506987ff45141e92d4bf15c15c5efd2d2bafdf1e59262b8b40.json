@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_EINTR","sha256":"73afefe1d115a37449c8682b7e9849a87654581101333ed956a1fa38fca41ce3","size":47,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-73afefe1d115a37449c8682b7e9849a87654581101333ed956a1fa38fca41ce3.inc"}],"kind":"constant","requires":[],"value":"4"}

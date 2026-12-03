@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_MAP_PRIVATE","sha256":"93ed553fa4f0966efa475b620baa2eae1b44ea512a23b8d20b1915a41f3d4f1c","size":59,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-93ed553fa4f0966efa475b620baa2eae1b44ea512a23b8d20b1915a41f3d4f1c.inc"}],"kind":"constant","requires":[],"value":"2"}

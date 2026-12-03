@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_RENAMEAT","sha256":"ce897203961fc4b3990f76fd0ce23fb3fa2361f06e65c2c3ca70e84fabc1b339","size":55,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-ce897203961fc4b3990f76fd0ce23fb3fa2361f06e65c2c3ca70e84fabc1b339.inc"}],"kind":"constant","requires":[],"value":"264"}

@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_READLINKAT","sha256":"2b86340bd3c504e901b1adfd1d5c7f02dd981fd716f866dc4c26fb92311a28eb","size":59,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-2b86340bd3c504e901b1adfd1d5c7f02dd981fd716f866dc4c26fb92311a28eb.inc"}],"kind":"constant","requires":[],"value":"267"}

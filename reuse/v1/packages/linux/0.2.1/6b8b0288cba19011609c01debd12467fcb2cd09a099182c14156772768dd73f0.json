@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_POLL","sha256":"328f1b6e69f27568abfff6f4b35ba76b645e2f1e50f1ed258b29db559217835a","size":45,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-328f1b6e69f27568abfff6f4b35ba76b645e2f1e50f1ed258b29db559217835a.inc"}],"kind":"constant","requires":[],"value":"7"}

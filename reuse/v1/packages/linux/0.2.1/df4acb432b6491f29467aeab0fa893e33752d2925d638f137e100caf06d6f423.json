@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_O_EXCL","sha256":"82d56cf34a7ab3bfb967c8e71b3839e8ede811f8d5081c51e15ab68fcf06ab3f","size":51,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-82d56cf34a7ab3bfb967c8e71b3839e8ede811f8d5081c51e15ab68fcf06ab3f.inc"}],"kind":"constant","requires":[],"value":"128"}

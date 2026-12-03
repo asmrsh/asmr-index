@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_CLONE","sha256":"38b42c6761bbad600b268b01a85f016310956cca086a9aab2cdf33a6d8e3c8e4","size":48,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-38b42c6761bbad600b268b01a85f016310956cca086a9aab2cdf33a6d8e3c8e4.inc"}],"kind":"constant","requires":[],"value":"56"}

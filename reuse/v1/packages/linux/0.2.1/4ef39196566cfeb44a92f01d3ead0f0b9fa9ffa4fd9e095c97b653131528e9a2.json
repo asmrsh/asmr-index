@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_O_RDONLY","sha256":"76deb0b28a4b46e4808b0a907b7d3603b9b88598f55a4289de5942aed776e412","size":53,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-76deb0b28a4b46e4808b0a907b7d3603b9b88598f55a4289de5942aed776e412.inc"}],"kind":"constant","requires":[],"value":"0"}

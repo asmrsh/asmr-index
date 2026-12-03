@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_FSYNC","sha256":"1c8983a287367de639fe136e5405cb08f54bb3b796a04b38a6afde13a3d1ade4","size":48,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-1c8983a287367de639fe136e5405cb08f54bb3b796a04b38a6afde13a3d1ade4.inc"}],"kind":"constant","requires":[],"value":"74"}

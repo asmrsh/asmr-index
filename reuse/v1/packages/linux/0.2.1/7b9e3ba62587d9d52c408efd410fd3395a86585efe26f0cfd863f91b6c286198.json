@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_EINVAL","sha256":"21c5462140122e5ae22eea1b542b13358da91673bea963503363e2f1f26f7146","size":50,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-21c5462140122e5ae22eea1b542b13358da91673bea963503363e2f1f26f7146.inc"}],"kind":"constant","requires":[],"value":"22"}

@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_PWRITE64","sha256":"c2c04a8e1e70475f762dcd42db6c33a24bfeb5bad1d5c746870382fe610cb07f","size":54,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-c2c04a8e1e70475f762dcd42db6c33a24bfeb5bad1d5c746870382fe610cb07f.inc"}],"kind":"constant","requires":[],"value":"18"}

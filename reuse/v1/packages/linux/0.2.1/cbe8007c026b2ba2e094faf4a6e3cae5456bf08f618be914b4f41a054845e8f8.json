@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_ECONNRESET","sha256":"e6ccf4f4d7278788999cea0495b913b7d980f455830db125d0b446a7b6435eaa","size":59,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-e6ccf4f4d7278788999cea0495b913b7d980f455830db125d0b446a7b6435eaa.inc"}],"kind":"constant","requires":[],"value":"104"}

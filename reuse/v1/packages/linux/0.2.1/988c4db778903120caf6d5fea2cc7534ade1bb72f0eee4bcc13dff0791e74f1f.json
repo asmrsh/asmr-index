@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_SETSOCKOPT","sha256":"aa78144e5e8f16b50a81e6ec06f0e8f4c29a907a29c4a7a7a9759bd7fdd4e5ae","size":58,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-aa78144e5e8f16b50a81e6ec06f0e8f4c29a907a29c4a7a7a9759bd7fdd4e5ae.inc"}],"kind":"constant","requires":[],"value":"54"}

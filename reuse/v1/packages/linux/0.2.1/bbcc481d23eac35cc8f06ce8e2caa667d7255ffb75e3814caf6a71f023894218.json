@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_PROT_NONE","sha256":"8fc5c46925daf573560596f30b5a276e3cf515d311f11ba9c1fa6f2d191f2e2a","size":55,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-8fc5c46925daf573560596f30b5a276e3cf515d311f11ba9c1fa6f2d191f2e2a.inc"}],"kind":"constant","requires":[],"value":"0"}

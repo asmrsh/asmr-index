@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_EPERM","sha256":"608c9eede3d50beb5ace14201976cc64bdb88d1e547b1499f1b80326311c6ff0","size":47,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-608c9eede3d50beb5ace14201976cc64bdb88d1e547b1499f1b80326311c6ff0.inc"}],"kind":"constant","requires":[],"value":"1"}

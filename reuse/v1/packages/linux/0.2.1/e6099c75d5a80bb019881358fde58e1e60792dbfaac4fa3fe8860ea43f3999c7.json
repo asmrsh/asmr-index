@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_EAGAIN","sha256":"8be825fc7b079da4570c4da78b4be18b73baada07164b6bb90c8c16fcd8ddd9e","size":50,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-8be825fc7b079da4570c4da78b4be18b73baada07164b6bb90c8c16fcd8ddd9e.inc"}],"kind":"constant","requires":[],"value":"11"}

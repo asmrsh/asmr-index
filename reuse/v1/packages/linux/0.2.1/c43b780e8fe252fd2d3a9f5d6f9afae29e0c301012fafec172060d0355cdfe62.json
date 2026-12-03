@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_ENOEXEC","sha256":"bcd68eb2583c3f0ae7e6545246e7f8ca2bcb17ef7333057fcb9438cdc030e77a","size":51,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-bcd68eb2583c3f0ae7e6545246e7f8ca2bcb17ef7333057fcb9438cdc030e77a.inc"}],"kind":"constant","requires":[],"value":"8"}

@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_FSTAT","sha256":"d1733bd74fa2b41c2d8c8762543855abd98ce2f81ba6742a2fd0e712d55f77c9","size":47,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-d1733bd74fa2b41c2d8c8762543855abd98ce2f81ba6742a2fd0e712d55f77c9.inc"}],"kind":"constant","requires":[],"value":"5"}

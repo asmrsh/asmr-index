@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_EROFS","sha256":"a8495f98e6748b7baea4f6a8b2203509505c21909c2a8ede77f17fd2cda6423a","size":48,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-a8495f98e6748b7baea4f6a8b2203509505c21909c2a8ede77f17fd2cda6423a.inc"}],"kind":"constant","requires":[],"value":"30"}

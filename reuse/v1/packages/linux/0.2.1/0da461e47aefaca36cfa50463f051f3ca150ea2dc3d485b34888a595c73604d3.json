@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_LSEEK","sha256":"9df7850a9dec7500b1d15affb7154907e2ef916eebb3c8bb7a8875c33cb4ebb4","size":47,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-9df7850a9dec7500b1d15affb7154907e2ef916eebb3c8bb7a8875c33cb4ebb4.inc"}],"kind":"constant","requires":[],"value":"8"}

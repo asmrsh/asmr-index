@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_FTRUNCATE","sha256":"ac9a9779699c697a7681b0402e7f099598b76f6c5ab4f540d4143d98df1bf5f1","size":56,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-ac9a9779699c697a7681b0402e7f099598b76f6c5ab4f540d4143d98df1bf5f1.inc"}],"kind":"constant","requires":[],"value":"77"}

@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_MKDIRAT","sha256":"73ab5f83be73adaaea51311a13fc5b0765cd95bac6b78d98e0000300d0844baf","size":53,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-73ab5f83be73adaaea51311a13fc5b0765cd95bac6b78d98e0000300d0844baf.inc"}],"kind":"constant","requires":[],"value":"258"}

@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_CLOCK_GETTIME","sha256":"7587a4c54e153fa33fbe090bad1f8d6c6b414d4d647e6a7c9a97c67a6099bcea","size":65,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-7587a4c54e153fa33fbe090bad1f8d6c6b414d4d647e6a7c9a97c67a6099bcea.inc"}],"kind":"constant","requires":[],"value":"228"}

@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_SENDTO","sha256":"a4545531ecdeaaf4c0cac19bf872c840d1cdc0d4f6434ce594944dc4a1931ffb","size":50,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-a4545531ecdeaaf4c0cac19bf872c840d1cdc0d4f6434ce594944dc4a1931ffb.inc"}],"kind":"constant","requires":[],"value":"44"}

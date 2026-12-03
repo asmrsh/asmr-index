@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_ENOMEM","sha256":"33c193ccf36f1a15550cca897e537ae4bf0eceb9c087b2a677e7e565ecc36cf3","size":50,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-33c193ccf36f1a15550cca897e537ae4bf0eceb9c087b2a677e7e565ecc36cf3.inc"}],"kind":"constant","requires":[],"value":"12"}

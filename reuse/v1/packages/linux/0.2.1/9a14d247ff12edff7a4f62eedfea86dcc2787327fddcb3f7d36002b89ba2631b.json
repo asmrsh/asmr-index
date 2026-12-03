@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_O_APPEND","sha256":"33a44daeb908420ed6f961632b4e8e219ce6ba6335d2ae995358a553ff56b16c","size":56,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-33a44daeb908420ed6f961632b4e8e219ce6ba6335d2ae995358a553ff56b16c.inc"}],"kind":"constant","requires":[],"value":"1024"}

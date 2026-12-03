@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_O_WRONLY","sha256":"cacd24fb32893e38c653568f65f00a27d7b8398d947e5c76442700e701ed1040","size":53,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-cacd24fb32893e38c653568f65f00a27d7b8398d947e5c76442700e701ed1040.inc"}],"kind":"constant","requires":[],"value":"1"}

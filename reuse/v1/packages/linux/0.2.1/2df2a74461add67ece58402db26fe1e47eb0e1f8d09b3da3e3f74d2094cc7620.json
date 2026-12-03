@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_O_NONBLOCK","sha256":"161655eb1609d2c0327d4d6560174d5968ebf30950dbd1e3da032784f0d72381","size":60,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-161655eb1609d2c0327d4d6560174d5968ebf30950dbd1e3da032784f0d72381.inc"}],"kind":"constant","requires":[],"value":"2048"}

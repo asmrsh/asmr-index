@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_PREAD64","sha256":"11b15882d6874a6e59fa62c8d429e669d1e8bd2268674053fed13871d6ba4598","size":52,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-11b15882d6874a6e59fa62c8d429e669d1e8bd2268674053fed13871d6ba4598.inc"}],"kind":"constant","requires":[],"value":"17"}

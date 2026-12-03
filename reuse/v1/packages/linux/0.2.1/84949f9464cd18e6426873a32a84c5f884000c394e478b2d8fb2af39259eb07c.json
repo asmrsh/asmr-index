@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_ENOTEMPTY","sha256":"c225e5c0885b1c5909c5f832489fa14f730bb8ab8867fe30f5f8e51221df777d","size":56,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-c225e5c0885b1c5909c5f832489fa14f730bb8ab8867fe30f5f8e51221df777d.inc"}],"kind":"constant","requires":[],"value":"39"}

@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_PROT_WRITE","sha256":"1675e29c0807dc9f8f2ff5dd8c92257b76131a9e12b36a3731fedbf303d7be77","size":57,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-1675e29c0807dc9f8f2ff5dd8c92257b76131a9e12b36a3731fedbf303d7be77.inc"}],"kind":"constant","requires":[],"value":"2"}

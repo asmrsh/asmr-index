@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_GETEUID","sha256":"b03330277114ab7f9db380c5ec1c932396add9e09acb81863541ee0af44c3b7a","size":53,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-b03330277114ab7f9db380c5ec1c932396add9e09acb81863541ee0af44c3b7a.inc"}],"kind":"constant","requires":[],"value":"107"}

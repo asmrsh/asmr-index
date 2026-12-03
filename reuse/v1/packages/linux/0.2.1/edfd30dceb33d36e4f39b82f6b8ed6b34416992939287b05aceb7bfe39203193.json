@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_FCHMOD","sha256":"1ea1b171dd4ff14c94e3d7f3de0e1cb636a29e45d30a8d7d5e9be69af47b5fec","size":50,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-1ea1b171dd4ff14c94e3d7f3de0e1cb636a29e45d30a8d7d5e9be69af47b5fec.inc"}],"kind":"constant","requires":[],"value":"91"}

@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_ECONNREFUSED","sha256":"3e928c5fdf3dd9e972a7361e756c53c553fcc6b7ca0de6a538a70b45b50293d1","size":63,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-3e928c5fdf3dd9e972a7361e756c53c553fcc6b7ca0de6a538a70b45b50293d1.inc"}],"kind":"constant","requires":[],"value":"111"}

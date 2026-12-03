@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_VFORK","sha256":"e9c01c6bb6ff5b911e663aae7f5b4c5c700be2982d708d7d8dd7233b6308a6ee","size":48,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-e9c01c6bb6ff5b911e663aae7f5b4c5c700be2982d708d7d8dd7233b6308a6ee.inc"}],"kind":"constant","requires":[],"value":"58"}

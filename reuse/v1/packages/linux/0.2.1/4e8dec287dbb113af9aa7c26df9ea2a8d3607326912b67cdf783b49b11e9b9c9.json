@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_FCNTL","sha256":"6cc6a457bcf9aa8b11459c90e74bc3e7fadb62d8530ae87dc4cc8a513c9cc2e4","size":48,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-6cc6a457bcf9aa8b11459c90e74bc3e7fadb62d8530ae87dc4cc8a513c9cc2e4.inc"}],"kind":"constant","requires":[],"value":"72"}

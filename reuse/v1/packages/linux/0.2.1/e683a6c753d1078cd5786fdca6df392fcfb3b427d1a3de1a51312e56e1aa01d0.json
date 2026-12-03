@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_SEEK_SET","sha256":"1a2a6ef55b1fabaf7cc93460cf107ae9a2cd38af37b3f5e2d93212f6b0386071","size":53,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-1a2a6ef55b1fabaf7cc93460cf107ae9a2cd38af37b3f5e2d93212f6b0386071.inc"}],"kind":"constant","requires":[],"value":"0"}

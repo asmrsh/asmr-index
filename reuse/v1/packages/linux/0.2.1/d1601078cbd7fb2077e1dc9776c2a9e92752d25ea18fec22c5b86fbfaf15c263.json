@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_GETDENTS64","sha256":"6463b6017205861ecfdfcd24cb7d9406235a8c22148f83ccabdddf6e634d667e","size":59,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-6463b6017205861ecfdfcd24cb7d9406235a8c22148f83ccabdddf6e634d667e.inc"}],"kind":"constant","requires":[],"value":"217"}

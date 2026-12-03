@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_O_TRUNC","sha256":"59d7b44d77a1eb34e90196a5ff781fd1b4a1dc687d5bf65a5472d414e1c78328","size":53,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-59d7b44d77a1eb34e90196a5ff781fd1b4a1dc687d5bf65a5472d414e1c78328.inc"}],"kind":"constant","requires":[],"value":"512"}

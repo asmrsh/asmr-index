@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_ENODEV","sha256":"08da54d5ae4c825d66ca5568b0f306351b136032ab2af5c6e58042a4fc98f359","size":50,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-08da54d5ae4c825d66ca5568b0f306351b136032ab2af5c6e58042a4fc98f359.inc"}],"kind":"constant","requires":[],"value":"19"}

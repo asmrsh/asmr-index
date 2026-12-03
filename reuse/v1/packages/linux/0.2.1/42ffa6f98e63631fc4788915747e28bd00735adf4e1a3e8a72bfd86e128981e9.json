@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_ECHILD","sha256":"4db27cceb0cc547498f8865e83ab62e267dee7b2a872f49b1b3af2a3b1d32bec","size":50,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-4db27cceb0cc547498f8865e83ab62e267dee7b2a872f49b1b3af2a3b1d32bec.inc"}],"kind":"constant","requires":[],"value":"10"}

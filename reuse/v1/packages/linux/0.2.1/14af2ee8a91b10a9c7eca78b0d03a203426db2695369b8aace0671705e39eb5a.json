@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_CHDIR","sha256":"9287a8dc6620b014cdc692bec3654c046ff1a68ed53d5d3738b79058fe2a6c5f","size":48,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-9287a8dc6620b014cdc692bec3654c046ff1a68ed53d5d3738b79058fe2a6c5f.inc"}],"kind":"constant","requires":[],"value":"80"}

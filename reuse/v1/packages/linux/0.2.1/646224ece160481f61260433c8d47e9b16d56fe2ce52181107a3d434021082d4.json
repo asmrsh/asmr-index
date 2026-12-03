@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_ENOSPC","sha256":"37f6de72fdfbe8601a03e6d6fe757ae1f55c0a59f813d9a2162969e9a7c65c90","size":50,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-37f6de72fdfbe8601a03e6d6fe757ae1f55c0a59f813d9a2162969e9a7c65c90.inc"}],"kind":"constant","requires":[],"value":"28"}

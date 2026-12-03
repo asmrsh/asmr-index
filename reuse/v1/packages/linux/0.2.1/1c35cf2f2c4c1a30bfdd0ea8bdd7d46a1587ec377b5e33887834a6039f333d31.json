@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_MMAP","sha256":"7245c968fb11aedac4c9a898c1469805520477d5414302cae38bbf69e47fc4a4","size":45,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-7245c968fb11aedac4c9a898c1469805520477d5414302cae38bbf69e47fc4a4.inc"}],"kind":"constant","requires":[],"value":"9"}

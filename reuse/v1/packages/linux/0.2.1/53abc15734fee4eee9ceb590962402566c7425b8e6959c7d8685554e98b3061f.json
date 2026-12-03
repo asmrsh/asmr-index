@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_NANOSLEEP","sha256":"eb4f3332d72c69a4d02e4b04d61fd5e094ad9c24723321dc59a743448fc53b8b","size":56,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-eb4f3332d72c69a4d02e4b04d61fd5e094ad9c24723321dc59a743448fc53b8b.inc"}],"kind":"constant","requires":[],"value":"35"}

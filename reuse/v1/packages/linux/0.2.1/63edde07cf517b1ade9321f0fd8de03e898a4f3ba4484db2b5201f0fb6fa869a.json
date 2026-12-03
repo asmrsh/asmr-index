@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_GETPPID","sha256":"d15108b61c660b8397382a39f4e80e65222b7738e6406f7fa7886ab993509986","size":53,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-d15108b61c660b8397382a39f4e80e65222b7738e6406f7fa7886ab993509986.inc"}],"kind":"constant","requires":[],"value":"110"}

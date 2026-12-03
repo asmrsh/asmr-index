@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_MAP_FIXED","sha256":"94555fcad56eab1d59634d47d61574ef4c6ef4fdb6e4138b16267c6c005baa38","size":56,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-94555fcad56eab1d59634d47d61574ef4c6ef4fdb6e4138b16267c6c005baa38.inc"}],"kind":"constant","requires":[],"value":"16"}

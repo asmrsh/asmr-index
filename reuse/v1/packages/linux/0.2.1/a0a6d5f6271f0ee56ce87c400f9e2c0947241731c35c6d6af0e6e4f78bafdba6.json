@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"linux/LINUX_O_RDWR","sha256":"d859fde6d6ae0801e52c92be4faff164367cb36b8cafdc01ff23202337b82847","size":49,"url":"https://github.com/asmrsh/linux/releases/download/v0.2.1/reuse-d859fde6d6ae0801e52c92be4faff164367cb36b8cafdc01ff23202337b82847.inc"}],"kind":"constant","requires":[],"value":"2"}
