@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T22:48:28Z",
+  "generated_at": "2026-12-03T22:58:33Z",
   "packages": [
     {
       "name": "aigate",
@@ -170,15 +170,24 @@
     },
     {
       "name": "httpd",
-      "latest": "0.1.0",
-      "description": "",
+      "latest": "0.1.1",
+      "description": "Pure x86_64 GAS assembly coroutine-powered non-blocking epoll HTTP/1.1 server library (zero libc)",
       "repo": "https://github.com/asmrsh/httpd",
-      "arch": [],
-      "abi": [],
-      "os": [],
-      "assembler": [],
+      "arch": [
+        "x86_64"
+      ],
+      "abi": [
+        "sysv"
+      ],
+      "os": [
+        "linux"
+      ],
+      "assembler": [
+        "gas"
+      ],
       "versions": [
-        "0.1.0"
+        "0.1.0",
+        "0.1.1"
       ]
     },
     {
