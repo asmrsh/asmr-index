@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T23:54:14Z",
+  "generated_at": "2026-12-03T23:54:46Z",
   "packages": [
     {
       "name": "aigate",
@@ -118,7 +118,7 @@
     },
     {
       "name": "coro",
-      "latest": "0.1.2",
+      "latest": "0.1.1",
       "description": "",
       "repo": "https://github.com/asmrsh/coro",
       "arch": [],
@@ -127,8 +127,7 @@
       "assembler": [],
       "versions": [
         "0.1.0",
-        "0.1.1",
-        "0.1.2"
+        "0.1.1"
       ]
     },
     {
@@ -152,7 +151,7 @@
     },
     {
       "name": "hotplug",
-      "latest": "0.1.4",
+      "latest": "0.1.3",
       "description": "Pure x86_64 GAS assembly seamless hot-reload & on-demand lazy-materialization engine (zero libc)",
       "repo": "https://github.com/asmrsh/hotplug",
       "arch": [
@@ -171,8 +170,7 @@
         "0.1.0",
         "0.1.1",
         "0.1.2",
-        "0.1.3",
-        "0.1.4"
+        "0.1.3"
       ]
     },
     {
@@ -200,7 +198,7 @@
     },
     {
       "name": "jit",
-      "latest": "0.1.4",
+      "latest": "0.1.3",
       "description": "",
       "repo": "https://github.com/asmrsh/jit",
       "arch": [],
@@ -211,8 +209,7 @@
         "0.1.0",
         "0.1.1",
         "0.1.2",
-        "0.1.3",
-        "0.1.4"
+        "0.1.3"
       ]
     },
     {
@@ -287,7 +284,7 @@
     },
     {
       "name": "patch",
-      "latest": "0.1.2",
+      "latest": "0.1.1",
       "description": "",
       "repo": "https://github.com/asmrsh/patch",
       "arch": [],
@@ -296,8 +293,7 @@
       "assembler": [],
       "versions": [
         "0.1.0",
-        "0.1.1",
-        "0.1.2"
+        "0.1.1"
       ]
     },
     {
