@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T19:13:32Z",
+  "generated_at": "2026-12-03T19:25:57Z",
   "packages": [
     {
       "name": "aigate",
@@ -111,6 +111,19 @@
       "latest": "0.1.0",
       "description": "",
       "repo": "https://github.com/asmrsh/coro",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
+      "name": "gas-macros",
+      "latest": "0.1.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/gas-macros",
       "arch": [],
       "abi": [],
       "os": [],
