@@ -11,18 +11,23 @@ Enforces:
 """
 
 import hashlib
-import io
 import json
 import os
 import re
 import subprocess
 import sys
 import tarfile
+import tempfile
+import tomllib
 import urllib.request
-from pathlib import Path
+from pathlib import PurePosixPath
+from urllib.parse import urlsplit
 
 PKG_NAME_RE = re.compile(r"^[a-z][a-z0-9_-]{0,63}$")
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+VERSION_RE = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")
+SHA256_RE = re.compile(r"[0-9a-f]{64}")
+RELEASE_CDNS = {"release-assets.githubusercontent.com", "objects.githubusercontent.com"}
 
 
 def shard_path(name: str) -> str:
@@ -59,17 +64,41 @@ def normalize_repo(repo: str) -> str:
     r = r.rstrip("/")
     if r.endswith(".git"):
         r = r[:-4]
-    if not REPO_RE.match(r):
+    if not REPO_RE.fullmatch(r) or {".", ".."}.intersection(r.split("/")):
         raise RuntimeError(f"Invalid GitHub repository '{repo}' (expected owner/repo)")
-    return r
+    return r.lower()
 
 
-def get_dist(entry: dict) -> tuple[str, str]:
-    if "dl" in entry and "cksum" in entry:
-        return entry["dl"], entry["cksum"]
-    if "dist" in entry and isinstance(entry["dist"], dict):
-        return entry["dist"]["url"], entry["dist"]["sha256"]
-    raise RuntimeError(f"Missing dl/cksum in entry {entry.get('name')}@{entry.get('vers')}")
+def get_dist(entry: dict, repo: str) -> tuple[str, str]:
+    dist = entry.get("dist", {})
+    url = entry.get("dl", dist.get("url", ""))
+    checksum = entry.get("cksum", dist.get("sha256", ""))
+    if not SHA256_RE.fullmatch(checksum):
+        raise RuntimeError("Release requires a lowercase SHA-256 digest")
+    if "dist" in entry and (url, checksum) != (dist.get("url"), dist.get("sha256")):
+        raise RuntimeError("Conflicting release URL or digest in package entry")
+    asset = re.fullmatch(
+        r"https://github\.com/([^/]+/[^/]+)/releases/download/([^/]+)/([A-Za-z0-9_.-]+)",
+        url,
+    )
+    version = entry["vers"]
+    if (not asset or asset[1].lower() != repo or asset[2] not in {version, "v" + version}
+            or asset[3] in {".", ".."}):
+        raise RuntimeError("Release URL must use the declared repository and version tag")
+    return url, checksum
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise RuntimeError("GitHub permission lookup was redirected")
+
+
+class ReleaseRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urlsplit(newurl)
+        if target.scheme != "https" or target.netloc not in RELEASE_CDNS:
+            raise RuntimeError("Release download redirected outside GitHub's release CDN")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def check_repo_permission(repo: str, actor: str, token: str) -> None:
@@ -83,24 +112,58 @@ def check_repo_permission(repo: str, actor: str, token: str) -> None:
             "User-Agent": "asmr-index-bot",
         },
     )
-    with urllib.request.urlopen(req) as resp:
+    with urllib.request.build_opener(NoRedirect()).open(req, timeout=30) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     perm = data.get("permission", "none")
     if perm not in {"admin", "maintain", "write"}:
         raise RuntimeError(f"PR author @{actor} lacks write permission on {slug} (got: {perm})")
 
 
-def verify_tarball(url: str, expected_sha256: str) -> None:
+def dependencies(entry: dict) -> dict[str, str]:
+    declared = entry.get("deps", {})
+    if isinstance(declared, list):
+        deps = {dep["name"]: dep["req"] for dep in declared}
+        if len(deps) != len(declared) or any(dep.get("optional", False) for dep in declared):
+            raise RuntimeError("Registry dependencies must be unique and required")
+        return deps
+    if not isinstance(declared, dict):
+        raise RuntimeError("Invalid registry dependencies")
+    return declared
+
+
+def verify_manifest(tf: tarfile.TarFile, entry: dict) -> None:
+    manifests = []
+    for member in tf:
+        path = PurePosixPath(member.name)
+        if (path.name == "asmr.toml" and 1 <= len(path.parts) <= 2
+                and ".." not in path.parts and not path.is_absolute()):
+            manifests.append(member)
+    if len(manifests) != 1 or not manifests[0].isfile() or manifests[0].size > 65536:
+        raise RuntimeError("Release requires one regular root or package-directory asmr.toml")
+    with tf.extractfile(manifests[0]) as stream:
+        manifest = tomllib.loads(stream.read().decode("utf-8"))
+    package = manifest["package"]
+    if (package.get("name"), package.get("version")) != (entry["name"], entry["vers"]):
+        raise RuntimeError("Manifest package name or version differs from the registry entry")
+    if package.get("kind", "lib") != entry.get("kind", "lib"):
+        raise RuntimeError("Manifest package kind differs from the registry entry")
+    if manifest.get("dependencies", {}) != dependencies(entry):
+        raise RuntimeError("Manifest dependencies differ from the registry entry")
+
+
+def verify_tarball(url: str, expected_sha256: str, entry: dict) -> None:
     req = urllib.request.Request(url, headers={"User-Agent": "asmr-index-bot"})
-    with urllib.request.urlopen(req) as resp:
-        blob = resp.read()
-    actual = hashlib.sha256(blob).hexdigest()
-    if actual != expected_sha256:
-        raise RuntimeError(f"SHA-256 mismatch for {url}: expected {expected_sha256}, got {actual}")
-    with tarfile.open(fileobj=io.BytesIO(blob), mode="r:gz") as tf:
-        names = tf.getnames()
-        if not any(n.endswith("/asmr.toml") or n == "asmr.toml" for n in names):
-            raise RuntimeError(f"Tarball {url} does not contain asmr.toml")
+    digest = hashlib.sha256()
+    with tempfile.TemporaryFile() as archive:
+        with urllib.request.build_opener(ReleaseRedirect()).open(req, timeout=30) as resp:
+            while chunk := resp.read(1024 * 1024):
+                digest.update(chunk)
+                archive.write(chunk)
+        if digest.hexdigest() != expected_sha256:
+            raise RuntimeError(f"SHA-256 mismatch for {url}")
+        archive.seek(0)
+        with tarfile.open(fileobj=archive, mode="r:gz") as tf:
+            verify_manifest(tf, entry)
 
 
 def load_base_entries(base_ref: str, rel: str) -> list[dict] | None:
@@ -208,24 +271,29 @@ def verify_file(
         op = "yank" if yank_changes else "publish"
 
     if not skip_network:
-        if actor and token:
-            check_repo_permission(first_repo, actor, token)
-        for ne in new_entries:
-            dl_url, cksum = get_dist(ne)
-            verify_tarball(dl_url, cksum)
+        if not actor or not token:
+            raise RuntimeError("Package verification requires authenticated PR authorship")
+        check_repo_permission(first_repo, actor, token)
+    for ne in new_entries:
+        if not VERSION_RE.fullmatch(ne["vers"]):
+            raise RuntimeError(f"Invalid numeric release version: {ne['vers']}")
+        dl_url, cksum = get_dist(ne, first_repo)
+        if not skip_network:
+            verify_tarball(dl_url, cksum, ne)
 
     return op
 
 
 def main() -> None:
     base_branch = os.environ.get("GITHUB_BASE_REF", "main")
-    base_ref = f"origin/{base_branch}"
+    base_ref = os.environ.get("BASE_SHA") or f"origin/{base_branch}"
+    head_ref = os.environ.get("HEAD_SHA") or "HEAD"
     actor = os.environ.get("PR_AUTHOR", "")
     token = os.environ.get("GITHUB_TOKEN", "")
     skip_network = os.environ.get("ASMR_VERIFY_SKIP_NET", "") == "1"
 
     changed = subprocess.check_output(
-        ["git", "diff", "--name-only", f"{base_ref}...HEAD"], text=True
+        ["git", "diff", "--no-renames", "--name-only", f"{base_ref}...{head_ref}"], text=True
     ).splitlines()
     changed = [c.strip() for c in changed if c.strip()]
     if not changed:
@@ -233,13 +301,16 @@ def main() -> None:
 
     existing_pkgs = list_base_packages(base_ref)
     for rel in changed:
-        fpath = Path(rel)
-        if not fpath.exists():
-            raise RuntimeError(f"Deleting index entries is forbidden: {rel}")
-        lines = [l.strip() for l in fpath.read_text(encoding="utf-8").splitlines() if l.strip()]
-        head_entries = [json.loads(l) for l in lines]
+        if not is_valid_shard_path(rel):
+            raise RuntimeError(f"Non-shard file modification forbidden in package PR: {rel}")
+        file_entry = subprocess.check_output(["git", "ls-tree", head_ref, "--", rel], text=True)
+        if not file_entry.startswith("100644 blob "):
+            raise RuntimeError(f"Expected a regular package entry at {rel}")
+        head_entries = load_base_entries(head_ref, rel)
         base_entries = load_base_entries(base_ref, rel)
         op = verify_file(rel, base_entries, head_entries, existing_pkgs, actor, token, skip_network)
+        name = head_entries[0]["name"]
+        existing_pkgs[canonical_name(name)] = name
         print(f"Verified [{op}] {rel} ({len(head_entries)} version(s))")
 
 

@@ -24,7 +24,9 @@ asmr-index/
 asmr publish
 ```
 
-The `asmr` CLI validates namespace prefixes, creates a deterministic `.tar.gz`, publishes a GitHub Release, and opens a PR here. GitHub Actions automatically verifies repository ownership + tarball SHA-256 and merges it.
+The `asmr` CLI validates namespace prefixes, creates a deterministic `.tar.gz`, publishes a GitHub Release, and opens a PR here. The base branch's verifier checks the author's repository permissions, the release URL and SHA-256, and the package name, version, kind and dependencies declared in the archive. The workflow asks GitHub to squash-merge the verified commit SHA.
+
+Registry operators can configure `PACKAGE_METADATA_TOKEN` with read access to repository metadata when the workflow token cannot verify a publisher's permissions.
 
 ## Documentation
 
