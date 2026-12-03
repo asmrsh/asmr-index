@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T19:02:38Z",
+  "generated_at": "2026-12-03T19:10:35Z",
   "packages": [
     {
       "name": "aigate",
@@ -24,7 +24,7 @@
     },
     {
       "name": "asff",
-      "latest": "0.5.0",
+      "latest": "0.6.0",
       "description": "",
       "repo": "https://github.com/asmrsh/asff",
       "arch": [],
@@ -36,7 +36,8 @@
         "0.2.0",
         "0.2.1",
         "0.3.0",
-        "0.5.0"
+        "0.5.0",
+        "0.6.0"
       ]
     },
     {
