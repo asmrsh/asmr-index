@@ -48,6 +48,14 @@ class VerifyPackage(unittest.TestCase):
             with self.subTest(filename=filename):
                 check_archive(ENTRY, [(filename, MANIFEST)])
 
+    def test_compiled_libraries_include_the_link_archive(self):
+        contents = [("asmr.toml", MANIFEST), ("src/widget.s", b"ret\n")]
+        with self.assertRaisesRegex(RuntimeError, r"requires .*lib/libwidget[.]a"):
+            check_archive(ENTRY, contents)
+        with self.assertRaisesRegex(RuntimeError, "standalone static archive"):
+            check_archive(ENTRY, contents + [("lib/libwidget.a", b"!<thin>\nwidget.o")])
+        check_archive(ENTRY, contents + [("./lib/libwidget.a", b"!<arch>\nwidget.o")])
+
     def test_wrong_release(self):
         for slug, tag in (("another/widget", "v1.2.3"), ("owner/widget", "v1.2.4")):
             bad = dict(ENTRY, dl=f"https://github.com/{slug}/releases/download/{tag}/widget.tar.gz")

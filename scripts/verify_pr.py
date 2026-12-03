@@ -150,6 +150,22 @@ def verify_manifest(tf: tarfile.TarFile, entry: dict) -> None:
     if manifest.get("dependencies", {}) != dependencies(entry):
         raise RuntimeError("Manifest dependencies differ from the registry entry")
 
+    if entry.get("kind", "lib") != "lib":
+        return
+    source_dir = PurePosixPath(manifests[0].name).parent / "src"
+    members = [(PurePosixPath(member.name), member) for member in tf.getmembers()]
+    if not any(path.parent == source_dir and path.suffix == ".s" and member.isfile()
+               for path, member in members):
+        return
+
+    link_archive = PurePosixPath("lib") / f"lib{entry['name']}.a"
+    archives = [member for path, member in members if path == link_archive]
+    if len(archives) != 1 or not archives[0].isfile() or archives[0].size <= 8:
+        raise RuntimeError(f"Compiled library requires one regular, nonempty {link_archive}")
+    with tf.extractfile(archives[0]) as stream:
+        if stream.read(8) != b"!<arch>\n":
+            raise RuntimeError(f"{link_archive} must be a standalone static archive")
+
 
 def verify_tarball(url: str, expected_sha256: str, entry: dict) -> None:
     req = urllib.request.Request(url, headers={"User-Agent": "asmr-index-bot"})
