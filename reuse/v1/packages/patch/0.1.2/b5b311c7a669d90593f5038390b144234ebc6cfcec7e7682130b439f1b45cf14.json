@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"patch/PATCH_SLOT_SIZE","sha256":"ca56630a5bbdaabab0b45fc32dc5d7185a647c6701eb85c95134cc7d78b7d7df","size":56,"url":"https://github.com/asmrsh/patch/releases/download/v0.1.2/reuse-ca56630a5bbdaabab0b45fc32dc5d7185a647c6701eb85c95134cc7d78b7d7df.inc"}],"kind":"constant","requires":[],"value":"32"}
