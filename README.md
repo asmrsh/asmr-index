@@ -32,6 +32,8 @@ The `asmr` CLI validates namespace prefixes, creates a deterministic `.tar.gz`, 
 
 ### Sparse export index
 
+The deployment generates `reuse/v1/search/` for discovery by symbol prefix or
+underscore-separated word. Each request returns at most 32 names and versions.
 `reuse/v1/symbols/` holds exact-name queries, sharded by the first two hex
 characters of the symbol name's SHA-256. Each matching package and version
 points to a content-addressed JSON record under `reuse/v1/packages/`.
