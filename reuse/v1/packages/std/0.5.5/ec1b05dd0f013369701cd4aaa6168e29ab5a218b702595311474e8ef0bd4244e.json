@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"std/STD_FNV_OFFSET_LO","sha256":"752c6d3bff3fe8ff3b8acf34ba5dd9c25fbfc33af5011173d50b5420fcbfb6bc","size":68,"url":"https://github.com/asmrsh/std/releases/download/v0.5.5/reuse-752c6d3bff3fe8ff3b8acf34ba5dd9c25fbfc33af5011173d50b5420fcbfb6bc.inc"}],"kind":"constant","requires":[],"value":"2216829733"}
