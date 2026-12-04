@@ -17,7 +17,11 @@ from build_search_index import package_shards
 PAGE_SIZE = 32
 PAGE_LIMIT = 32 << 10
 EXPORT_KINDS = ("alias", "constant", "data", "function", "macro")
-CONTRACT_FIELDS = {"function": "declared_contract", "macro": "signature", "constant": "value"}
+CONTRACT_FIELDS = {
+    "function": ("declared_contract",),
+    "macro": ("signature", "declared_contract"),
+    "constant": ("value",),
+}
 CONTRACT_LIMIT = 384
 METADATA_LIMIT = 1 << 20
 FINGERPRINTS = (
@@ -168,11 +172,13 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
             latest_record = metadata(package, latest, versions[latest]) or {}
             kind = latest_record.get("kind")
             kind = kind if kind in EXPORT_KINDS else None
-            field = CONTRACT_FIELDS.get(kind)
-            contract = latest_record.get(field) if field else None
-            if (not isinstance(contract, str) or not contract.strip()
-                    or len(contract) > CONTRACT_LIMIT or len(compact_json(contract)) > CONTRACT_LIMIT):
-                contract = None
+            fields = {}
+            for field in CONTRACT_FIELDS.get(kind, ()):
+                value = latest_record.get(field)
+                if (isinstance(value, str) and value.strip() and len(value) <= CONTRACT_LIMIT
+                        and len(compact_json(value)) <= CONTRACT_LIMIT):
+                    fields[field] = value
+            contract = compact_json(fields) if fields else None
             db.execute("INSERT INTO latest_exports VALUES (?, ?, ?, ?, ?)",
                        (symbol, package, latest, kind, contract))
             db.executemany("INSERT INTO hits VALUES (?, ?, ?)",
@@ -222,7 +228,7 @@ def write_pages(root: Path, query: str, hits, kind=None) -> None:
             if export_kind is not None:
                 projection["kind"] = export_kind
             if contract is not None:
-                projection[CONTRACT_FIELDS[export_kind]] = contract
+                projection.update(json.loads(contract))
             projections.append(projection)
         record = {
             "results": results,
