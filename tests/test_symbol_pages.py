@@ -6,10 +6,34 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from build_symbol_search import PAGE_LIMIT, compact_json, write_pages
+from build_symbol_search import PAGE_LIMIT, build, compact_json, write_json, write_pages
 
 
 class SymbolPages(unittest.TestCase):
+    def test_code_search_record_is_bound_to_the_release_artifact(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            artifact, code = "a" * 64, "b" * 64
+            metadata = compact_json({"kind": "function", "files": [{"kind": "o", "sha256": artifact}],
+                                     "declared_contract": "in: rdi | clobber: rax | ret: rax"})
+            pointer = hashlib.sha256(metadata.encode()).hexdigest()
+            record = root / "packages/demo/1.0.0" / f"{pointer}.json"
+            record.parent.mkdir(parents=True)
+            record.write_text(metadata)
+            write_json(root / "symbols/00/demo_fn.json", {"demo": {"1.0.0": pointer}})
+            supplemental = root / "code-records/demo/1.0.0" / f"{pointer}.json"
+            write_json(supplemental, {"artifact_sha256": artifact, "code_sha256": code})
+            build(root)
+            self.assertEqual(json.loads((root / "code" / code[:2] / code / "1.json").read_bytes()), {
+                "results": [{"export": "demo::demo_fn", "version": "1.0.0", "kind": "function",
+                             "declared_contract": "in: rdi | clobber: rax | ret: rax"}],
+                "next_page": None,
+            })
+            self.assertEqual(record.read_text(), metadata)
+            write_json(supplemental, {"artifact_sha256": "c" * 64, "code_sha256": code})
+            with self.assertRaisesRegex(ValueError, "code search record differs"):
+                build(root)
+
     def test_dense_macro_pages_keep_every_projected_contract(self):
         query = "wide"
         package = "p" * 250

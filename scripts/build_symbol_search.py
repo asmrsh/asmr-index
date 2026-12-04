@@ -151,6 +151,23 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
             raise ValueError(f"{path}: export metadata SHA-256 mismatch")
         return json.loads(data)
 
+    @lru_cache(maxsize=256)
+    def code_record(package, version, pointer):
+        path = root / "code-records" / package / version / f"{pointer}.json"
+        try:
+            with path.open("rb") as stream:
+                data = stream.read(257)
+        except FileNotFoundError:
+            return None
+        if len(data) > 256:
+            raise ValueError(f"{path}: oversized code search record")
+        row = json.loads(data)
+        if (not isinstance(row, dict) or set(row) != {"artifact_sha256", "code_sha256"}
+                or any(not isinstance(value, str) or not re.fullmatch(r"[a-f0-9]{64}", value)
+                       for value in row.values())):
+            raise ValueError(f"{path}: invalid code search record")
+        return row
+
     for source in (root / "symbols").glob("*/*.json"):
         symbol = source.stem
         rows = json.loads(source.read_bytes())
@@ -203,6 +220,13 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
                 contract = project_contract(record, kind)
                 db.execute("INSERT INTO artifacts VALUES (?, ?, ?, ?, ?, ?, ?)",
                            ("artifacts", sha, package, version, symbol, kind, contract))
+                if record.get("kind") == "function" and len(files) == 1 and artifact["kind"] == "o":
+                    extra = code_record(package, version, pointer)
+                    if extra is not None:
+                        if (extra["artifact_sha256"] != sha
+                                or record.get("code_sha256", extra["code_sha256"]) != extra["code_sha256"]):
+                            raise ValueError(f"{package}::{symbol}@{version}: code search record differs from release metadata")
+                        record = record | {"code_sha256": extra["code_sha256"]}
                 for field, index_name, kind in FINGERPRINTS:
                     if field not in record:
                         continue
