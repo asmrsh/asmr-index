@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T00:09:03Z",
+  "generated_at": "2026-12-04T00:15:50Z",
   "packages": [
     {
       "name": "aigate",
@@ -340,7 +340,7 @@
     },
     {
       "name": "sha256",
-      "latest": "0.2.1",
+      "latest": "0.2.2",
       "description": "",
       "repo": "https://github.com/asmrsh/sha256",
       "arch": [],
@@ -349,12 +349,13 @@
       "assembler": [],
       "versions": [
         "0.2.0",
-        "0.2.1"
+        "0.2.1",
+        "0.2.2"
       ]
     },
     {
       "name": "std",
-      "latest": "0.5.2",
+      "latest": "0.5.3",
       "description": "",
       "repo": "https://github.com/asmrsh/std",
       "arch": [],
@@ -364,7 +365,8 @@
       "versions": [
         "0.5.0",
         "0.5.1",
-        "0.5.2"
+        "0.5.2",
+        "0.5.3"
       ]
     },
     {

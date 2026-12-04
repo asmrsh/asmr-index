@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"std/STD_SYS_WAIT4","sha256":"36f2a10d7d40237c5721fa2f244005f3fd9f74c5f55ad9d2dadf59794713f01d","size":52,"url":"https://github.com/asmrsh/std/releases/download/v0.5.3/reuse-36f2a10d7d40237c5721fa2f244005f3fd9f74c5f55ad9d2dadf59794713f01d.inc"}],"kind":"constant","requires":[],"value":"61"}

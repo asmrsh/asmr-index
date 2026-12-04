@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"std/STD_SYS_FSTAT","sha256":"bb4e3932aa19533500401a7369f4d557bbfdb3c018f8580a162d03a642ad8fde","size":51,"url":"https://github.com/asmrsh/std/releases/download/v0.5.3/reuse-bb4e3932aa19533500401a7369f4d557bbfdb3c018f8580a162d03a642ad8fde.inc"}],"kind":"constant","requires":[],"value":"5"}

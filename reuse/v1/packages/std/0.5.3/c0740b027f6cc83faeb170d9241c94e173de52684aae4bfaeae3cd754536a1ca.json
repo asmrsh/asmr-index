@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"std/STD_SYS_GETCWD","sha256":"22694d74472467f2b38f02bee8645403045caf944c5bd3bb4c1748c9cca33d96","size":54,"url":"https://github.com/asmrsh/std/releases/download/v0.5.3/reuse-22694d74472467f2b38f02bee8645403045caf944c5bd3bb4c1748c9cca33d96.inc"}],"kind":"constant","requires":[],"value":"79"}

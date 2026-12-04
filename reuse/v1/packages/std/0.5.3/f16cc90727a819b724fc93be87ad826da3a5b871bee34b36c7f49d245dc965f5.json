@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"std/STD_O_WRONLY","sha256":"c49df61e81d5beb5c77079328353b731834cc11e9703bcc9be4e4350a08b5abb","size":49,"url":"https://github.com/asmrsh/std/releases/download/v0.5.3/reuse-c49df61e81d5beb5c77079328353b731834cc11e9703bcc9be4e4350a08b5abb.inc"}],"kind":"constant","requires":[],"value":"1"}
