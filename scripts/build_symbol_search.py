@@ -8,12 +8,15 @@ import hashlib
 from itertools import groupby, islice
 import json
 from pathlib import Path
+import re
 import sqlite3
 import tempfile
 
 from build_search_index import package_shards
 
 PAGE_SIZE = 32
+EXPORT_KINDS = ("alias", "constant", "data", "function", "macro")
+METADATA_LIMIT = 1 << 20
 
 
 def write_json(path: Path, value) -> None:
@@ -63,12 +66,34 @@ def write_history(root, entry, versions, ranked):
 
 def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
     db.execute("""CREATE TABLE hits (
-        term TEXT, symbol TEXT, package TEXT, version TEXT,
+        term TEXT, symbol TEXT, package TEXT, version TEXT, kind TEXT,
         PRIMARY KEY (term, symbol, package)
     ) WITHOUT ROWID""")
     @lru_cache(maxsize=64)
     def releases(package):
         return dict(db.execute("SELECT version, active FROM releases WHERE package = ?", (package,)))
+
+    @lru_cache(maxsize=256)
+    def kind_of(package, version, pointer):
+        if package in (".", "..") or not re.fullmatch(r"[A-Za-z0-9_.-]+", package):
+            raise ValueError(f"invalid registry package name: {package!r}")
+        if not re.fullmatch(r"[0-9]+(?:\.[0-9]+){0,2}", version):
+            raise ValueError(f"{package}: invalid registry version {version!r}")
+        if not isinstance(pointer, str) or not re.fullmatch(r"[a-f0-9]{64}", pointer):
+            if publish:
+                raise ValueError(f"{package}@{version}: invalid export metadata hash")
+            return None
+        path = root / "packages" / package / version / f"{pointer}.json"
+        if not publish and not path.is_file():
+            return None
+        with path.open("rb") as stream:
+            data = stream.read(METADATA_LIMIT + 1)
+        if len(data) > METADATA_LIMIT:
+            raise ValueError(f"{path}: export metadata exceeds {METADATA_LIMIT} bytes")
+        if hashlib.sha256(data).hexdigest() != pointer:
+            raise ValueError(f"{path}: export metadata SHA-256 mismatch")
+        kind = json.loads(data).get("kind")
+        return kind if kind in EXPORT_KINDS else None
 
     for source in (root / "symbols").glob("*/*.json"):
         symbol = source.stem
@@ -100,16 +125,20 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
             write_history(root, f"{package}::{symbol}", versions, ranked)
             latest_pin = hashlib.sha256(f"{package}::{symbol}@latest".encode()).hexdigest()
             write_json(root / "pins" / latest_pin[:2] / f"{latest_pin}.json", {latest: versions[latest]})
-            db.executemany("INSERT INTO hits VALUES (?, ?, ?, ?)",
-                           ((term, symbol, package, latest) for term in terms))
+            kind = kind_of(package, latest, versions[latest])
+            db.executemany("INSERT INTO hits VALUES (?, ?, ?, ?, ?)",
+                           ((term, symbol, package, latest, kind) for term in terms))
         if publish:
             write_json(source, {package: versions for package, versions in rows.items() if versions})
     db.commit()
 
 
-def write_pages(root: Path, query: str, hits) -> None:
+def write_pages(root: Path, query: str, hits, kind=None) -> None:
     key = hashlib.sha256(query.encode()).hexdigest()
-    bucket = root / "search" / key[:2] / key
+    search = root / "search"
+    if kind is not None:
+        search = search / "kinds" / kind
+    bucket = search / key[:2] / key
     page = 1
     current = list(islice(hits, PAGE_SIZE))
     while current:
@@ -124,21 +153,26 @@ def write_pages(root: Path, query: str, hits) -> None:
         page += 1
 
 
-def write_search(root: Path, db: sqlite3.Connection) -> int:
+def write_search(root: Path, db: sqlite3.Connection, kind=None) -> int:
     count = 0
-    query = db.execute("SELECT term, symbol, package, version FROM hits ORDER BY term, symbol, package")
+    table = "SELECT term, symbol, package, version FROM hits"
+    params = ()
+    if kind is not None:
+        table += " WHERE kind = ?"
+        params = (kind,)
+    query = db.execute(table + " ORDER BY term, symbol, package", params)
     for term, hits in groupby(query, key=lambda hit: hit[0]):
-        write_pages(root, term, hits)
+        write_pages(root, term, hits, kind)
         count += 1
 
-    query = db.execute("SELECT term, symbol, package, version FROM hits ORDER BY package, term, symbol")
+    query = db.execute(table + " ORDER BY package, term, symbol", params)
     for (package, term), hits in groupby(query, key=lambda hit: (hit[2], hit[0])):
-        write_pages(root, f"{package}::{term}", hits)
+        write_pages(root, f"{package}::{term}", hits, kind)
 
-    query = db.execute("""SELECT term, symbol, package, version FROM hits
-                          WHERE term = lower(symbol) ORDER BY package, symbol""")
+    qualifier = " WHERE " if kind is None else " AND "
+    query = db.execute(table + qualifier + "term = lower(symbol) ORDER BY package, symbol", params)
     for package, hits in groupby(query, key=lambda hit: hit[2]):
-        write_pages(root, f"{package}::", hits)
+        write_pages(root, f"{package}::", hits, kind)
     return count
 
 
@@ -153,11 +187,14 @@ def build(root: Path, publish: bool = False) -> int:
                 project_releases(root.resolve().parent.parent, db)
             collect(root, db, publish)
             count = write_search(root, db)
+            for kind in EXPORT_KINDS:
+                write_search(root, db, kind)
         finally:
             db.close()
     write_json(root / "exports" / "index.json", {"schema": 1})
     write_json(root / "pins" / "index.json", {"schema": 1})
     write_json(root / "history" / "index.json", {"schema": 1})
+    write_json(root / "search" / "kinds" / "index.json", {"schema": 1})
     return count
 
 
