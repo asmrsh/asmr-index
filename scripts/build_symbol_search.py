@@ -263,9 +263,12 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
                     if (not storage or (storage_kind != "private-code" and len(files) != 1)
                             or any(file["kind"] != storage[1] for file in files)):
                         continue
-                    extra = fingerprint_record(package, version, pointer, storage_kind,
-                                               symbol if storage_kind == "private-code" else None)
-                    if extra is not None:
+                    scopes = ((None, symbol) if storage_kind == "function" else
+                              (symbol,) if storage_kind == "private-code" else (None,))
+                    for scope in scopes:
+                        extra = fingerprint_record(package, version, pointer, storage_kind, scope)
+                        if extra is None:
+                            continue
                         fingerprints = {field: value for field, value in extra.items() if field != "artifact_sha256"}
                         if (extra["artifact_sha256"] != sha
                                 or any(record.get(field, value) != value for field, value in fingerprints.items())):

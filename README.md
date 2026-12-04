@@ -56,6 +56,9 @@ version, so a client can check the interface without another metadata request.
 Packages that publish a `code_sha256` fingerprint also appear under
 `reuse/v1/code/<first-two-hex>/<sha256>/<page>.json`. This index matches the raw
 code-section bytes of standalone x86-64 functions, ignoring their symbol names.
+An independent function section can also be indexed from a shared object.
+Its search record lives at `reuse/v1/code-records/<package>/<version>/<symbol>/<record>.json`
+and binds the section fingerprint to the existing object digest.
 Macro fingerprints use `reuse/v1/macros/<first-two-hex>/<sha256>/<page>.json`
 and match GAS parameters and body text independently of the exported name.
 The `macro_params_sha256` field feeds `reuse/v1/macro-params/<first-two-hex>/<sha256>/<page>.json`
