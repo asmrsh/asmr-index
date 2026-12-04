@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T02:44:26Z",
+  "generated_at": "2026-12-04T18:39:32Z",
   "packages": [
     {
       "name": "aigate",
@@ -144,7 +144,7 @@
     },
     {
       "name": "gas-macros",
-      "latest": "0.1.9",
+      "latest": "0.1.10",
       "description": "GNU assembler macros for x86-64 ELF declarations, constants, strings, register stacks, fixed-width NOPs and Linux anonymous memory mapping",
       "repo": "https://github.com/asmrsh/gas-macros",
       "arch": [],
@@ -161,7 +161,8 @@
         "0.1.6",
         "0.1.7",
         "0.1.8",
-        "0.1.9"
+        "0.1.9",
+        "0.1.10"
       ]
     },
     {
