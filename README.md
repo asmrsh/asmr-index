@@ -52,6 +52,10 @@ The deployment also generates
 Shared support objects do not create a match for every export that uses them.
 Fingerprint pages include available short API contracts for each matched
 version, so a client can check the interface without another metadata request.
+Each artifact and fingerprint index with up to 4,096 distinct digests also
+publishes a `presence-v1.bin` Bloom filter. It has a SHA-256 checksum followed
+by a 256-byte to 8-KiB bitmap and lets batch clients skip definite misses.
+Definitive matches continue to come from the exact result pages.
 
 Packages that publish a `code_sha256` fingerprint also appear under
 `reuse/v1/code/<first-two-hex>/<sha256>/<page>.json`. This index matches the raw

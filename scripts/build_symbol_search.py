@@ -42,6 +42,8 @@ SEARCH_RECORDS = {
     "macro": ("macro-records", "inc", "macro_sha256", {"macro_params_sha256"}),
     "macro-deps": ("macro-dep-records", "inc", "macro_deps_sha256", {"macro_deps_params_sha256"}),
 }
+ARTIFACT_INDEXES = ("artifacts", "code", "macros", "macro-params", "macro-deps", "macro-deps-params")
+PRESENCE_LIMIT = 8192
 
 
 def compact_json(value):
@@ -438,14 +440,38 @@ def write_exact_search(root: Path, db: sqlite3.Connection) -> None:
 
 
 def write_artifacts(root, db):
+    # One bounded Bloom filter per index. Fold empty capacity after streaming
+    # the distinct hashes, using the same low bits the client checks.
+    filters = {name: bytearray(PRESENCE_LIMIT) for name in ARTIFACT_INDEXES}
+    counts = dict.fromkeys(ARTIFACT_INDEXES, 0)
     rows = db.execute("SELECT index_name, sha, package, symbol, version, kind, contract FROM artifacts "
                       "ORDER BY index_name, sha, package, symbol, version")
     for (index_name, sha), group in groupby(rows, key=lambda row: row[:2]):
+        counts[index_name] += 1
+        if counts[index_name] <= PRESENCE_LIMIT // 2:
+            bits = filters[index_name]
+            for offset in range(0, 16, 4):
+                bit = int(sha[offset:offset + 4], 16)
+                bits[bit >> 3] |= 1 << (bit & 7)
         write_result_pages(root / index_name / sha[:2] / sha, (
             {"export": f"{pkg}::{symbol}", "version": ver, "kind": kind}
             | (json.loads(contract) if contract is not None else {})
             for _, _, pkg, symbol, ver, kind, contract in group
         ))
+    for name, count in counts.items():
+        directory = root / name
+        write_json(directory / "index.json", {"schema": 1})
+        presence = directory / "presence-v1.bin"
+        if count > PRESENCE_LIMIT // 2:
+            presence.unlink(missing_ok=True)
+            continue
+        size = 256
+        while size < count * 2:
+            size *= 2
+        folded = bytearray(size)
+        for i, byte in enumerate(filters[name]):
+            folded[i & (size - 1)] |= byte
+        presence.write_bytes(hashlib.sha256(folded).digest() + folded)
 
 
 def build(root: Path, publish: bool = False) -> int:
@@ -464,12 +490,6 @@ def build(root: Path, publish: bool = False) -> int:
             write_artifacts(root, db)
         finally:
             db.close()
-    write_json(root / "artifacts" / "index.json", {"schema": 1})
-    write_json(root / "code" / "index.json", {"schema": 1})
-    write_json(root / "macros" / "index.json", {"schema": 1})
-    write_json(root / "macro-params" / "index.json", {"schema": 1})
-    write_json(root / "macro-deps" / "index.json", {"schema": 1})
-    write_json(root / "macro-deps-params" / "index.json", {"schema": 1})
     write_json(root / "exports" / "index.json", {"schema": 1})
     write_json(root / "pins" / "index.json", {"schema": 1})
     write_json(root / "history" / "index.json", {"schema": 1})

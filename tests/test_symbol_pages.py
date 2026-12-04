@@ -4,12 +4,29 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from build_symbol_search import PAGE_LIMIT, build, compact_json, write_json, write_pages
+from build_symbol_search import PAGE_LIMIT, PRESENCE_LIMIT, build, compact_json, write_artifacts, write_json, write_pages
 
 
 class SymbolPages(unittest.TestCase):
+    def test_large_fingerprint_index_drops_filter_instead_of_using_partial_bits(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            db = Mock()
+            rows = [("code", f"{i:064x}", "demo", "api", "1.0.0", "function", None)
+                    for i in range(PRESENCE_LIMIT // 2 + 1)]
+            db.execute.return_value = iter(rows[:1])
+            with patch("build_symbol_search.write_result_pages"):
+                write_artifacts(root, db)
+                presence = root / "code/presence-v1.bin"
+                self.assertTrue(presence.is_file())
+                db.execute.return_value = iter(rows)
+                write_artifacts(root, db)
+                self.assertFalse(presence.exists())
+            self.assertEqual(json.loads((root / "code/index.json").read_bytes()), {"schema": 1})
+
     def test_code_search_record_is_bound_to_the_release_artifact(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
