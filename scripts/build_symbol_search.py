@@ -260,11 +260,13 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
                     storage_kinds.append("private-code")
                 for storage_kind in storage_kinds:
                     storage = SEARCH_RECORDS.get(storage_kind)
-                    if (not storage or (storage_kind != "private-code" and len(files) != 1)
+                    if (not storage or (storage_kind in ("macro", "macro-deps") and len(files) != 1)
                             or any(file["kind"] != storage[1] for file in files)):
                         continue
-                    scopes = ((None, symbol) if storage_kind == "function" else
-                              (symbol,) if storage_kind == "private-code" else (None,))
+                    if storage_kind == "function":
+                        scopes = (None, symbol) if len(files) == 1 else (symbol,)
+                    else:
+                        scopes = (symbol,) if storage_kind == "private-code" else (None,)
                     for scope in scopes:
                         extra = fingerprint_record(package, version, pointer, storage_kind, scope)
                         if extra is None:
