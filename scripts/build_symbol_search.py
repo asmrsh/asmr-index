@@ -210,40 +210,49 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
     db.commit()
 
 
+def write_result_pages(bucket: Path, rows) -> None:
+    # compact_json escapes non-ASCII characters, so character count is byte count.
+    empty_size = len(compact_json({"results": [], "next_page": None})) + 1
+
+    def page_limit(page):
+        return PAGE_LIMIT - max(0, len(str(page + 1)) - len("null"))
+
+    page = 1
+    results = []
+    size = empty_size
+    limit = page_limit(page)
+    for row in rows:
+        row_size = len(compact_json(row))
+        if results and (len(results) == PAGE_SIZE or size + 1 + row_size > limit):
+            write_json(bucket / f"{page}.json", {"results": results, "next_page": page + 1})
+            page += 1
+            results = []
+            size = empty_size
+            limit = page_limit(page)
+        if size + row_size > limit:
+            raise ValueError(f"{row['export']}: result exceeds {PAGE_LIMIT} byte page limit")
+        size += row_size + bool(results)
+        results.append(row)
+    if results:
+        write_json(bucket / f"{page}.json", {"results": results, "next_page": None})
+
+
 def write_pages(root: Path, query: str, hits, kind=None) -> None:
     key = hashlib.sha256(query.encode()).hexdigest()
     search = root / "search"
     if kind is not None:
         search = search / "kinds" / kind
-    bucket = search / key[:2] / key
-    page = 1
-    current = list(islice(hits, PAGE_SIZE))
-    while current:
-        following = list(islice(hits, PAGE_SIZE))
-        results = []
-        projections = []
-        for _, symbol, package, version, export_kind, contract in current:
-            results.append({"export": f"{package}::{symbol}", "version": version})
-            projection = {}
+
+    def rows():
+        for _, symbol, package, version, export_kind, contract in hits:
+            row = {"export": f"{package}::{symbol}", "version": version}
             if export_kind is not None:
-                projection["kind"] = export_kind
+                row["kind"] = export_kind
             if contract is not None:
-                projection.update(json.loads(contract))
-            projections.append(projection)
-        record = {
-            "results": results,
-            "next_page": page + 1 if following else None,
-        }
-        available = PAGE_LIMIT - len(compact_json(record)) - 1
-        for row, projection in zip(results, projections, strict=True):
-            if projection:
-                extra = len(compact_json(projection)) - 1
-                if extra <= available:
-                    row.update(projection)
-                    available -= extra
-        write_json(bucket / f"{page}.json", record)
-        current = following
-        page += 1
+                row.update(json.loads(contract))
+            yield row
+
+    write_result_pages(search / key[:2] / key, rows())
 
 
 def write_search(root: Path, db: sqlite3.Connection, kind=None) -> int:
@@ -274,17 +283,10 @@ def write_artifacts(root, db):
     rows = db.execute("SELECT index_name, sha, package, symbol, version, kind FROM artifacts "
                       "ORDER BY index_name, sha, package, symbol, version")
     for (index_name, sha), group in groupby(rows, key=lambda row: row[:2]):
-        page = 1
-        current = list(islice(group, PAGE_SIZE))
-        while current:
-            following = list(islice(group, PAGE_SIZE))
-            write_json(root / index_name / sha[:2] / sha / f"{page}.json", {
-                "results": [{"export": f"{pkg}::{symbol}", "version": ver, "kind": kind}
-                            for _, _, pkg, symbol, ver, kind in current],
-                "next_page": page + 1 if following else None,
-            })
-            current = following
-            page += 1
+        write_result_pages(root / index_name / sha[:2] / sha, (
+            {"export": f"{pkg}::{symbol}", "version": ver, "kind": kind}
+            for _, _, pkg, symbol, ver, kind in group
+        ))
 
 
 def build(root: Path, publish: bool = False) -> int:

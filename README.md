@@ -39,7 +39,8 @@ underscore-separated word. Each request returns at most 32 names and versions,
 with available API kinds and short contracts projected from the latest active
 records. The page can be used without requesting per-export metadata.
 Macro results can include both the invocation signature and a declared
-register contract.
+register contract. Each page fits within 32 KiB and may contain fewer results
+when their API fields are large. Follow `next_page` to read the remaining results.
 `reuse/v1/symbols/` holds exact-name queries, sharded by the first two hex
 characters of the symbol name's SHA-256. Each matching package and version
 points to a content-addressed JSON record under `reuse/v1/packages/`.
