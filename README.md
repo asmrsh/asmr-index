@@ -51,6 +51,9 @@ Packages that publish a `code_sha256` fingerprint also appear under
 code-section bytes of standalone x86-64 functions, ignoring their symbol names.
 Macro fingerprints use `reuse/v1/macros/<first-two-hex>/<sha256>/<page>.json`
 and match GAS parameters and body text independently of the exported name.
+The `macro_params_sha256` field feeds `reuse/v1/macro-params/<first-two-hex>/<sha256>/<page>.json`
+for positional GAS macro matching. Parameter order and declaration modifiers
+are part of this fingerprint.
 Withdrawn versions are omitted from the deployed package and symbol shards,
 qualified lookups and search pages. Git retains the release history for review
 and unyanking. Existing lockfiles continue to restore their hashed artifacts

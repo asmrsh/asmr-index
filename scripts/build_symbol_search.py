@@ -23,6 +23,7 @@ METADATA_LIMIT = 1 << 20
 FINGERPRINTS = (
     ("code_sha256", "code", "function"),
     ("macro_sha256", "macros", "macro"),
+    ("macro_params_sha256", "macro-params", "macro"),
 )
 
 
@@ -300,6 +301,7 @@ def build(root: Path, publish: bool = False) -> int:
     write_json(root / "artifacts" / "index.json", {"schema": 1})
     write_json(root / "code" / "index.json", {"schema": 1})
     write_json(root / "macros" / "index.json", {"schema": 1})
+    write_json(root / "macro-params" / "index.json", {"schema": 1})
     write_json(root / "exports" / "index.json", {"schema": 1})
     write_json(root / "pins" / "index.json", {"schema": 1})
     write_json(root / "history" / "index.json", {"schema": 1})
