@@ -35,6 +35,18 @@ def compact_json(value):
     return json.dumps(value, separators=(",", ":"))
 
 
+def project_contract(record, kind):
+    if not isinstance(kind, str):
+        return None
+    fields = {}
+    for field in CONTRACT_FIELDS.get(kind, ()):
+        value = record.get(field)
+        if (isinstance(value, str) and value.strip() and len(value) <= CONTRACT_LIMIT
+                and len(compact_json(value)) <= CONTRACT_LIMIT):
+            fields[field] = value
+    return compact_json(fields) if fields else None
+
+
 def write_json(path: Path, value) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(compact_json(value) + "\n")
@@ -110,7 +122,7 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
         PRIMARY KEY (symbol, package)
     ) WITHOUT ROWID""")
     db.execute("""CREATE TABLE artifacts (
-        index_name TEXT, sha TEXT, package TEXT, version TEXT, symbol TEXT, kind TEXT,
+        index_name TEXT, sha TEXT, package TEXT, version TEXT, symbol TEXT, kind TEXT, contract TEXT,
         PRIMARY KEY (index_name, sha, package, symbol, version)
     ) WITHOUT ROWID""")
 
@@ -172,15 +184,8 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
             latest_record = metadata(package, latest, versions[latest]) or {}
             kind = latest_record.get("kind")
             kind = kind if kind in EXPORT_KINDS else None
-            fields = {}
-            for field in CONTRACT_FIELDS.get(kind, ()):
-                value = latest_record.get(field)
-                if (isinstance(value, str) and value.strip() and len(value) <= CONTRACT_LIMIT
-                        and len(compact_json(value)) <= CONTRACT_LIMIT):
-                    fields[field] = value
-            contract = compact_json(fields) if fields else None
             db.execute("INSERT INTO latest_exports VALUES (?, ?, ?, ?, ?)",
-                       (symbol, package, latest, kind, contract))
+                       (symbol, package, latest, kind, project_contract(latest_record, kind)))
             db.executemany("INSERT INTO hits VALUES (?, ?, ?)",
                            ((term, symbol, package) for term in terms))
             for version, pointer in versions.items():
@@ -194,8 +199,10 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
                 sha = artifact["sha256"]
                 if not isinstance(sha, str) or not re.fullmatch(r"[a-f0-9]{64}", sha):
                     raise ValueError(f"{package}::{symbol}@{version}: invalid artifact SHA-256")
-                db.execute("INSERT INTO artifacts VALUES (?, ?, ?, ?, ?, ?)",
-                           ("artifacts", sha, package, version, symbol, record.get("kind") or artifact["kind"]))
+                kind = record.get("kind") or artifact["kind"]
+                contract = project_contract(record, kind)
+                db.execute("INSERT INTO artifacts VALUES (?, ?, ?, ?, ?, ?, ?)",
+                           ("artifacts", sha, package, version, symbol, kind, contract))
                 for field, index_name, kind in FINGERPRINTS:
                     if field not in record:
                         continue
@@ -203,8 +210,8 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
                     if (record.get("kind") != kind or not isinstance(key, str)
                             or not re.fullmatch(r"[a-f0-9]{64}", key)):
                         raise ValueError(f"{package}::{symbol}@{version}: invalid {field}")
-                    db.execute("INSERT INTO artifacts VALUES (?, ?, ?, ?, ?, ?)",
-                               (index_name, key, package, version, symbol, kind))
+                    db.execute("INSERT INTO artifacts VALUES (?, ?, ?, ?, ?, ?, ?)",
+                               (index_name, key, package, version, symbol, kind, contract))
         if publish:
             write_json(source, {package: versions for package, versions in rows.items() if versions})
     db.commit()
@@ -280,12 +287,13 @@ def write_search(root: Path, db: sqlite3.Connection, kind=None) -> int:
 
 
 def write_artifacts(root, db):
-    rows = db.execute("SELECT index_name, sha, package, symbol, version, kind FROM artifacts "
+    rows = db.execute("SELECT index_name, sha, package, symbol, version, kind, contract FROM artifacts "
                       "ORDER BY index_name, sha, package, symbol, version")
     for (index_name, sha), group in groupby(rows, key=lambda row: row[:2]):
         write_result_pages(root / index_name / sha[:2] / sha, (
             {"export": f"{pkg}::{symbol}", "version": ver, "kind": kind}
-            for _, _, pkg, symbol, ver, kind in group
+            | (json.loads(contract) if contract is not None else {})
+            for _, _, pkg, symbol, ver, kind, contract in group
         ))
 
 

@@ -48,6 +48,8 @@ The deployment also generates
 `reuse/v1/artifacts/<first-two-hex>/<sha256>/<page>.json`. Each page lists up to
 32 exports whose primary sparse artifact has that exact decoded SHA-256.
 Shared support objects do not create a match for every export that uses them.
+Fingerprint pages include available short API contracts for each matched
+version, so a client can check the interface without another metadata request.
 
 Packages that publish a `code_sha256` fingerprint also appear under
 `reuse/v1/code/<first-two-hex>/<sha256>/<page>.json`. This index matches the raw
