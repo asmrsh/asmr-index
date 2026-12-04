@@ -196,6 +196,12 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
         index_name TEXT, sha TEXT, package TEXT, version TEXT, symbol TEXT, kind TEXT, contract TEXT,
         PRIMARY KEY (index_name, sha, package, symbol, version)
     ) WITHOUT ROWID""")
+    db.execute("CREATE TABLE pin_keys (sha TEXT PRIMARY KEY) WITHOUT ROWID")
+
+    def write_pin(entry, version, pointers):
+        key = hashlib.sha256(f"{entry}@{version}".encode()).hexdigest()
+        write_json(root / "pins" / key[:2] / f"{key}.json", pointers)
+        db.execute("INSERT INTO pin_keys VALUES (?)", (key,))
 
     @lru_cache(maxsize=64)
     def releases(package):
@@ -267,13 +273,11 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
                 canonical = ".".join(map(str, version_key(version)))
                 exact[canonical][version] = pointer
             for canonical, pointers in exact.items():
-                pin = hashlib.sha256(f"{package}::{symbol}@{canonical}".encode()).hexdigest()
-                write_json(root / "pins" / pin[:2] / f"{pin}.json", pointers)
+                write_pin(f"{package}::{symbol}", canonical, pointers)
             ranked = sorted(versions, key=version_key, reverse=True)
             latest = ranked[0]
             write_history(root, f"{package}::{symbol}", versions, ranked)
-            latest_pin = hashlib.sha256(f"{package}::{symbol}@latest".encode()).hexdigest()
-            write_json(root / "pins" / latest_pin[:2] / f"{latest_pin}.json", {latest: versions[latest]})
+            write_pin(f"{package}::{symbol}", "latest", {latest: versions[latest]})
             latest_record = metadata(package, latest, versions[latest]) or {}
             kind = latest_record.get("kind")
             kind = kind if kind in EXPORT_KINDS else None
@@ -524,6 +528,9 @@ def build(root: Path, publish: bool = False) -> int:
             write_exact_search(root, db)
             write_search_presence(root, db)
             write_artifacts(root, db)
+            total, = db.execute("SELECT count(*) FROM pin_keys").fetchone()
+            pins = db.execute("SELECT sha FROM pin_keys ORDER BY sha")
+            write_presence_index(root / "pins", (sha for sha, in pins), total)
         finally:
             db.close()
     write_json(root / "exports" / "index.json", {"schema": 1})
