@@ -42,6 +42,26 @@ def version_key(value):
     return parts + (0,) * (3 - len(parts))
 
 
+def write_release_heads(root, db):
+    """Publish one newest active release per package and supported caret prefix."""
+    rows = db.execute("SELECT package, version FROM releases WHERE active ORDER BY package")
+    for package, releases in groupby(rows, key=lambda row: row[0]):
+        heads = {}
+        for _, version in releases:
+            parts = version_key(version)
+            for width in range(4):
+                prefix = parts[:width]
+                if prefix and any(prefix[:-1]):
+                    break
+                if prefix not in heads or parts > version_key(heads[prefix]):
+                    heads[prefix] = version
+        for prefix, version in heads.items():
+            scope = ".".join(map(str, prefix)) if prefix else "*"
+            key = hashlib.sha256(f"{package}@{scope}".encode()).hexdigest()
+            write_json(root / "release-heads" / key[:2] / f"{key}.json", {"version": version})
+    write_json(root / "release-heads" / "index.json", {"schema": 1})
+
+
 def write_history(root, entry, versions, ranked):
     def pages(scope, rows):
         key = hashlib.sha256(f"{entry}@{scope}".encode()).hexdigest()
@@ -185,6 +205,7 @@ def build(root: Path, publish: bool = False) -> int:
         try:
             if publish:
                 project_releases(root.resolve().parent.parent, db)
+                write_release_heads(root, db)
             collect(root, db, publish)
             count = write_search(root, db)
             for kind in EXPORT_KINDS:
