@@ -46,7 +46,22 @@ def compact_json(value):
     return json.dumps(value, separators=(",", ":"))
 
 
-def project_contract(record, kind):
+def project_cost(record):
+    files = record.get("files")
+    dependencies = record.get("requires")
+    if not isinstance(files, list) or not isinstance(dependencies, list):
+        return None
+    sizes = []
+    for file in files:
+        transfer = file.get("gzip", file) if isinstance(file, dict) else None
+        size = transfer.get("size") if isinstance(transfer, dict) else None
+        if type(size) is not int or size < 0:
+            return None
+        sizes.append(size)
+    return [sum(sizes), len(dependencies)]
+
+
+def project_fields(record, kind, *, search=False):
     if not isinstance(kind, str):
         return None
     fields = {}
@@ -55,6 +70,8 @@ def project_contract(record, kind):
         if (isinstance(value, str) and value.strip() and len(value) <= CONTRACT_LIMIT
                 and len(compact_json(value)) <= CONTRACT_LIMIT):
             fields[field] = value
+    if search and (cost := project_cost(record)) is not None:
+        fields["cost"] = cost
     return compact_json(fields) if fields else None
 
 
@@ -218,7 +235,7 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
             kind = latest_record.get("kind")
             kind = kind if kind in EXPORT_KINDS else None
             db.execute("INSERT INTO latest_exports VALUES (?, ?, ?, ?, ?)",
-                       (symbol, package, latest, kind, project_contract(latest_record, kind)))
+                       (symbol, package, latest, kind, project_fields(latest_record, kind, search=True)))
             db.executemany("INSERT INTO hits VALUES (?, ?, ?)",
                            ((term, symbol, package) for term in terms))
             for version, pointer in versions.items():
@@ -233,7 +250,7 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
                 if not isinstance(sha, str) or not re.fullmatch(r"[a-f0-9]{64}", sha):
                     raise ValueError(f"{package}::{symbol}@{version}: invalid artifact SHA-256")
                 kind = record.get("kind") or artifact["kind"]
-                contract = project_contract(record, kind)
+                contract = project_fields(record, kind)
                 db.execute("INSERT INTO artifacts VALUES (?, ?, ?, ?, ?, ?, ?)",
                            ("artifacts", sha, package, version, symbol, kind, contract))
                 requires = record.get("requires")
