@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T00:03:32Z",
+  "generated_at": "2026-12-04T00:09:03Z",
   "packages": [
     {
       "name": "aigate",
@@ -101,7 +101,7 @@
     },
     {
       "name": "clasm",
-      "latest": "0.4.1",
+      "latest": "0.4.2",
       "description": "",
       "repo": "https://github.com/asmrsh/clasm",
       "arch": [],
@@ -113,7 +113,8 @@
         "0.2.0",
         "0.3.0",
         "0.4.0",
-        "0.4.1"
+        "0.4.1",
+        "0.4.2"
       ]
     },
     {
