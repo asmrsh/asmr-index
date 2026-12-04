@@ -27,6 +27,7 @@ METADATA_LIMIT = 1 << 20
 FINGERPRINTS = (
     ("code_sha256", "code", "function"),
     ("private_code_sha256", "code", "function"),
+    ("source_private_code_sha256", "code", "function"),
     ("macro_sha256", "macros", "macro"),
     ("macro_params_sha256", "macro-params", "macro"),
 )
@@ -37,6 +38,7 @@ DEPENDENT_FINGERPRINTS = (
 SEARCH_RECORDS = {
     "function": ("code-records", "o", "code_sha256", set()),
     "private-code": ("private-code-records", "o", "private_code_sha256", set()),
+    "source-code": ("source-code-records", "o", "source_private_code_sha256", set()),
     "macro": ("macro-records", "inc", "macro_sha256", {"macro_params_sha256"}),
     "macro-deps": ("macro-dep-records", "inc", "macro_deps_sha256", {"macro_deps_params_sha256"}),
 }
@@ -296,7 +298,7 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
                 dependent = kind == "macro" and bool(requires)
                 storage_kinds = ["macro-deps" if dependent else kind] if isinstance(kind, str) else []
                 if kind == "function":
-                    storage_kinds.append("private-code")
+                    storage_kinds.extend(("private-code", "source-code"))
                 for storage_kind in storage_kinds:
                     storage = SEARCH_RECORDS.get(storage_kind)
                     if (not storage or (storage_kind in ("macro", "macro-deps") and len(files) != 1)
@@ -305,7 +307,7 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
                     if storage_kind == "function":
                         scopes = (None, symbol) if len(files) == 1 else (symbol,)
                     else:
-                        scopes = (symbol,) if storage_kind == "private-code" else (None,)
+                        scopes = (symbol,) if storage_kind in ("private-code", "source-code") else (None,)
                     for scope in scopes:
                         extra = fingerprint_record(package, version, pointer, storage_kind, scope)
                         if extra is None:
@@ -315,6 +317,7 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
                                 or any(record.get(field, value) != value for field, value in fingerprints.items())):
                             raise ValueError(f"{package}::{symbol}@{version}: {kind} search record differs from release metadata")
                         record = record | fingerprints
+                indexed = set()
                 for field, index_name, kind in (DEPENDENT_FINGERPRINTS if dependent else FINGERPRINTS):
                     if field not in record:
                         continue
@@ -322,6 +325,9 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
                     if (record.get("kind") != kind or not isinstance(key, str)
                             or not re.fullmatch(r"[a-f0-9]{64}", key)):
                         raise ValueError(f"{package}::{symbol}@{version}: invalid {field}")
+                    if (index_name, key) in indexed:
+                        continue
+                    indexed.add((index_name, key))
                     projected = contract
                     if dependent:
                         if (not isinstance(requires, list)
