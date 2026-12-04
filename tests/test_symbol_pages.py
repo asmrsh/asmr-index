@@ -71,7 +71,7 @@ class SymbolPages(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            write_pages(root, query, iter(rows), kind="macro")
+            write_pages(root, query, iter(rows))
             key = hashlib.sha256(query.encode()).hexdigest()
             bucket = root / "search" / "kinds" / "macro" / key[:2] / key
             page = 1

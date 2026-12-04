@@ -275,89 +275,99 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
     db.commit()
 
 
-def write_result_pages(bucket: Path, rows) -> None:
+class ResultPages:
     # compact_json escapes non-ASCII characters, so character count is byte count.
     empty_size = len(compact_json({"results": [], "next_page": None})) + 1
 
-    def page_limit(page):
-        return PAGE_LIMIT - max(0, len(str(page + 1)) - len("null"))
+    def __init__(self, bucket: Path):
+        self.bucket = bucket
+        self.page = 1
+        self.reset()
 
-    page = 1
-    results = []
-    size = empty_size
-    limit = page_limit(page)
-    for row in rows:
-        row_size = len(compact_json(row))
-        if results and (len(results) == PAGE_SIZE or size + 1 + row_size > limit):
-            write_json(bucket / f"{page}.json", {"results": results, "next_page": page + 1})
-            page += 1
-            results = []
-            size = empty_size
-            limit = page_limit(page)
-        if size + row_size > limit:
+    def reset(self):
+        self.results = []
+        self.size = self.empty_size
+        self.limit = PAGE_LIMIT - max(0, len(str(self.page + 1)) - len("null"))
+
+    def append(self, row, row_size):
+        if self.results and (len(self.results) == PAGE_SIZE or self.size + 1 + row_size > self.limit):
+            self.write(self.page + 1)
+            self.page += 1
+            self.reset()
+        if self.size + row_size > self.limit:
             raise ValueError(f"{row['export']}: result exceeds {PAGE_LIMIT} byte page limit")
-        size += row_size + bool(results)
-        results.append(row)
-    if results:
-        write_json(bucket / f"{page}.json", {"results": results, "next_page": None})
+        self.size += row_size + bool(self.results)
+        self.results.append(row)
+
+    def write(self, following):
+        if self.results:
+            write_json(self.bucket / f"{self.page}.json", {"results": self.results, "next_page": following})
 
 
-def write_pages(root: Path, query: str, hits, kind=None, *, exact=False) -> None:
-    key = hashlib.sha256(query.encode()).hexdigest()
+def write_result_pages(bucket: Path, rows) -> None:
+    pages = ResultPages(bucket)
+    for row in rows:
+        pages.append(row, len(compact_json(row)))
+    pages.write(None)
+
+
+def write_pages(root: Path, query: str, hits, *, exact=False) -> None:
+    sha = hashlib.sha256(query.encode()).hexdigest()
     search = root / "search"
     if exact:
         search /= "exact"
-    if kind is not None:
-        search = search / "kinds" / kind
 
-    def rows():
-        for _, symbol, package, version, export_kind, contract in hits:
-            row = {"export": f"{package}::{symbol}", "version": version}
-            if export_kind is not None:
-                row["kind"] = export_kind
-            if contract is not None:
-                row.update(json.loads(contract))
-            yield row
+    def writer(directory):
+        return ResultPages(directory / sha[:2] / sha)
 
-    write_result_pages(search / key[:2] / key, rows())
+    # Stream the group once and retain only the current page for each index.
+    all_results = writer(search)
+    by_kind = {}
+    for _, symbol, package, version, kind, contract in hits:
+        row = {"export": f"{package}::{symbol}", "version": version}
+        if kind is not None:
+            row["kind"] = kind
+        if contract is not None:
+            row.update(json.loads(contract))
+        row_size = len(compact_json(row))
+        all_results.append(row, row_size)
+        if kind is not None:
+            if kind not in by_kind:
+                by_kind[kind] = writer(search / "kinds" / kind)
+            by_kind[kind].append(row, row_size)
+    all_results.write(None)
+    for pages in by_kind.values():
+        pages.write(None)
 
 
-def write_search(root: Path, db: sqlite3.Connection, kind=None) -> int:
+def write_search(root: Path, db: sqlite3.Connection) -> int:
     count = 0
     table = """SELECT term, symbol, package, version, kind, contract
                FROM hits JOIN latest_exports USING (symbol, package)"""
-    params = ()
-    if kind is not None:
-        table += " WHERE kind = ?"
-        params = (kind,)
-    query = db.execute(table + " ORDER BY term, symbol, package", params)
+    query = db.execute(table + " ORDER BY term, symbol, package")
     for term, hits in groupby(query, key=lambda hit: hit[0]):
-        write_pages(root, term, hits, kind)
+        write_pages(root, term, hits)
         count += 1
 
-    query = db.execute(table + " ORDER BY package, term, symbol", params)
+    query = db.execute(table + " ORDER BY package, term, symbol")
     for (package, term), hits in groupby(query, key=lambda hit: (hit[2], hit[0])):
-        write_pages(root, f"{package}::{term}", hits, kind)
+        write_pages(root, f"{package}::{term}", hits)
 
-    qualifier = " WHERE " if kind is None else " AND "
-    query = db.execute(table + qualifier + "term = lower(symbol) ORDER BY package, symbol", params)
+    query = db.execute("SELECT '', symbol, package, version, kind, contract "
+                       "FROM latest_exports ORDER BY package, symbol")
     for package, hits in groupby(query, key=lambda hit: hit[2]):
-        write_pages(root, f"{package}::", hits, kind)
+        write_pages(root, f"{package}::", hits)
     return count
 
 
-def write_exact_search(root: Path, db: sqlite3.Connection, kind=None) -> None:
+def write_exact_search(root: Path, db: sqlite3.Connection) -> None:
     table = "SELECT symbol, symbol, package, version, kind, contract FROM latest_exports"
-    params = ()
-    if kind is not None:
-        table += " WHERE kind = ?"
-        params = (kind,)
-    query = db.execute(table + " ORDER BY symbol, package", params)
+    query = db.execute(table + " ORDER BY symbol, package")
     for symbol, hits in groupby(query, key=lambda hit: hit[1]):
-        write_pages(root, symbol, hits, kind, exact=True)
-    query = db.execute(table + " ORDER BY package, symbol", params)
+        write_pages(root, symbol, hits, exact=True)
+    query = db.execute(table + " ORDER BY package, symbol")
     for (package, symbol), hits in groupby(query, key=lambda hit: (hit[2], hit[1])):
-        write_pages(root, f"{package}::{symbol}", hits, kind, exact=True)
+        write_pages(root, f"{package}::{symbol}", hits, exact=True)
 
 
 def write_artifacts(root, db):
@@ -385,9 +395,6 @@ def build(root: Path, publish: bool = False) -> int:
             count = write_search(root, db)
             write_exact_search(root, db)
             write_artifacts(root, db)
-            for kind in EXPORT_KINDS:
-                write_search(root, db, kind)
-                write_exact_search(root, db, kind)
         finally:
             db.close()
     write_json(root / "artifacts" / "index.json", {"schema": 1})
