@@ -89,12 +89,17 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
         term TEXT, symbol TEXT, package TEXT, version TEXT, kind TEXT,
         PRIMARY KEY (term, symbol, package)
     ) WITHOUT ROWID""")
+    db.execute("""CREATE TABLE artifacts (
+        sha TEXT, package TEXT, version TEXT, symbol TEXT, kind TEXT,
+        PRIMARY KEY (sha, package, symbol, version)
+    ) WITHOUT ROWID""")
+
     @lru_cache(maxsize=64)
     def releases(package):
         return dict(db.execute("SELECT version, active FROM releases WHERE package = ?", (package,)))
 
     @lru_cache(maxsize=256)
-    def kind_of(package, version, pointer):
+    def metadata(package, version, pointer):
         if package in (".", "..") or not re.fullmatch(r"[A-Za-z0-9_.-]+", package):
             raise ValueError(f"invalid registry package name: {package!r}")
         if not re.fullmatch(r"[0-9]+(?:\.[0-9]+){0,2}", version):
@@ -112,8 +117,7 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
             raise ValueError(f"{path}: export metadata exceeds {METADATA_LIMIT} bytes")
         if hashlib.sha256(data).hexdigest() != pointer:
             raise ValueError(f"{path}: export metadata SHA-256 mismatch")
-        kind = json.loads(data).get("kind")
-        return kind if kind in EXPORT_KINDS else None
+        return json.loads(data)
 
     for source in (root / "symbols").glob("*/*.json"):
         symbol = source.stem
@@ -145,9 +149,24 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
             write_history(root, f"{package}::{symbol}", versions, ranked)
             latest_pin = hashlib.sha256(f"{package}::{symbol}@latest".encode()).hexdigest()
             write_json(root / "pins" / latest_pin[:2] / f"{latest_pin}.json", {latest: versions[latest]})
-            kind = kind_of(package, latest, versions[latest])
+            latest_record = metadata(package, latest, versions[latest]) or {}
+            kind = latest_record.get("kind")
             db.executemany("INSERT INTO hits VALUES (?, ?, ?, ?, ?)",
-                           ((term, symbol, package, latest, kind) for term in terms))
+                           ((term, symbol, package, latest, kind if kind in EXPORT_KINDS else None)
+                            for term in terms))
+            for version, pointer in versions.items():
+                record = metadata(package, version, pointer) or {}
+                files = record.get("files", [])
+                if not files:
+                    continue
+                # The first artifact implements this export. Later artifacts
+                # are support objects and have their own entry if exported.
+                artifact = files[0]
+                sha = artifact["sha256"]
+                if not isinstance(sha, str) or not re.fullmatch(r"[a-f0-9]{64}", sha):
+                    raise ValueError(f"{package}::{symbol}@{version}: invalid artifact SHA-256")
+                db.execute("INSERT INTO artifacts VALUES (?, ?, ?, ?, ?)",
+                           (sha, package, version, symbol, record.get("kind") or artifact["kind"]))
         if publish:
             write_json(source, {package: versions for package, versions in rows.items() if versions})
     db.commit()
@@ -196,6 +215,23 @@ def write_search(root: Path, db: sqlite3.Connection, kind=None) -> int:
     return count
 
 
+def write_artifacts(root, db):
+    rows = db.execute("SELECT sha, package, symbol, version, kind FROM artifacts "
+                      "ORDER BY sha, package, symbol, version")
+    for sha, group in groupby(rows, key=lambda row: row[0]):
+        page = 1
+        current = list(islice(group, PAGE_SIZE))
+        while current:
+            following = list(islice(group, PAGE_SIZE))
+            write_json(root / "artifacts" / sha[:2] / sha / f"{page}.json", {
+                "results": [{"export": f"{pkg}::{symbol}", "version": ver, "kind": kind}
+                            for _, pkg, symbol, ver, kind in current],
+                "next_page": page + 1 if following else None,
+            })
+            current = following
+            page += 1
+
+
 def build(root: Path, publish: bool = False) -> int:
     # Deployment generates these outputs on a fresh checkout.
     if publish and root.parts[-2:] != ("reuse", "v1"):
@@ -208,10 +244,12 @@ def build(root: Path, publish: bool = False) -> int:
                 write_release_heads(root, db)
             collect(root, db, publish)
             count = write_search(root, db)
+            write_artifacts(root, db)
             for kind in EXPORT_KINDS:
                 write_search(root, db, kind)
         finally:
             db.close()
+    write_json(root / "artifacts" / "index.json", {"schema": 1})
     write_json(root / "exports" / "index.json", {"schema": 1})
     write_json(root / "pins" / "index.json", {"schema": 1})
     write_json(root / "history" / "index.json", {"schema": 1})

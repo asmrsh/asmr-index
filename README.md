@@ -39,6 +39,10 @@ underscore-separated word. Each request returns at most 32 names and versions.
 `reuse/v1/symbols/` holds exact-name queries, sharded by the first two hex
 characters of the symbol name's SHA-256. Each matching package and version
 points to a content-addressed JSON record under `reuse/v1/packages/`.
+The deployment also generates
+`reuse/v1/artifacts/<first-two-hex>/<sha256>/<page>.json`. Each page lists up to
+32 exports whose primary sparse artifact has that exact decoded SHA-256.
+Shared support objects do not create a match for every export that uses them.
 Withdrawn versions are omitted from the deployed package and symbol shards,
 qualified lookups and search pages. Git retains the release history for review
 and unyanking. Existing lockfiles continue to restore their hashed artifacts
