@@ -7,24 +7,38 @@ import unittest
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from build_symbol_search import PAGE_LIMIT, PRESENCE_LIMIT, build, compact_json, write_artifacts, write_json, write_pages
+from build_symbol_search import (
+    PAGE_LIMIT, PRESENCE_LIMIT, PRESENCE_SHARDED, build, compact_json, write_artifacts, write_json, write_pages,
+)
 
 
 class SymbolPages(unittest.TestCase):
-    def test_large_fingerprint_index_drops_filter_instead_of_using_partial_bits(self):
+    def test_large_fingerprint_index_emits_bounded_shards_and_drops_saturated_shards(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             db = Mock()
-            rows = [("code", f"{i:064x}", "demo", "api", "1.0.0", "function", None)
-                    for i in range(PRESENCE_LIMIT // 2 + 1)]
-            db.execute.return_value = iter(rows[:1])
+            count = PRESENCE_LIMIT // 2 + 1
+            keys = [f"{i % 16:x}" + hashlib.sha256(str(i).encode()).hexdigest()[1:] for i in range(count)]
+
+            def populate(values):
+                rows = [("code", sha, "demo", "api", "1.0.0", "function", None) for sha in sorted(values)]
+                db.execute.side_effect = [[("code", len(values))], iter(rows)]
+                write_artifacts(root, db)
+
             with patch("build_symbol_search.write_result_pages"):
-                write_artifacts(root, db)
+                populate(keys)
                 presence = root / "code/presence-v1.bin"
-                self.assertTrue(presence.is_file())
-                db.execute.return_value = iter(rows)
-                write_artifacts(root, db)
-                self.assertFalse(presence.exists())
+                self.assertEqual(presence.read_bytes(), PRESENCE_SHARDED + b"\x01")
+                shards = {p.stem: p.read_bytes()[32:] for p in (root / "code/presence-shards-v1").glob("*.bin")}
+                self.assertEqual(len(shards), 16)
+                for sha in keys:
+                    bits = shards[sha[0]]
+                    self.assertLessEqual(len(bits), PRESENCE_LIMIT)
+                    for i in range(1, 17, 4):
+                        bit = int(sha[i:i + 4], 16) & (len(bits) * 8 - 1)
+                        self.assertTrue(bits[bit >> 3] & (1 << (bit & 7)))
+                populate([f"{i:064x}" for i in range(count)])
+                self.assertFalse((root / "code/presence-shards-v1/0.bin").exists())
             self.assertEqual(json.loads((root / "code/index.json").read_bytes()), {"schema": 1})
 
     def test_code_search_record_is_bound_to_the_release_artifact(self):

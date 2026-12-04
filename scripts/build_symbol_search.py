@@ -44,6 +44,7 @@ SEARCH_RECORDS = {
 }
 ARTIFACT_INDEXES = ("artifacts", "code", "macros", "macro-params", "macro-deps", "macro-deps-params")
 PRESENCE_LIMIT = 8192
+PRESENCE_SHARDED = b"ASMRSHARD1"
 
 
 def compact_json(value):
@@ -439,39 +440,58 @@ def write_exact_search(root: Path, db: sqlite3.Connection) -> None:
         write_pages(root, f"{package}::{symbol}", hits, exact=True)
 
 
+def write_presence(path, bits, count):
+    if count > PRESENCE_LIMIT // 2:
+        path.unlink(missing_ok=True)
+        return
+    size = 256
+    while size < count * 2:
+        size *= 2
+    # Fold into a smaller power-of-two bitmap using only the low hash bits.
+    folded = bytearray(size)
+    for i, byte in enumerate(bits):
+        folded[i & (size - 1)] |= byte
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(hashlib.sha256(folded).digest() + folded)
+
+
 def write_artifacts(root, db):
-    # One bounded Bloom filter per index. Fold empty capacity after streaming
-    # the distinct hashes, using the same low bits the client checks.
-    filters = {name: bytearray(PRESENCE_LIMIT) for name in ARTIFACT_INDEXES}
-    counts = dict.fromkeys(ARTIFACT_INDEXES, 0)
+    counts = dict(db.execute("SELECT index_name, count(DISTINCT sha) FROM artifacts GROUP BY index_name"))
     rows = db.execute("SELECT index_name, sha, package, symbol, version, kind, contract FROM artifacts "
                       "ORDER BY index_name, sha, package, symbol, version")
-    for (index_name, sha), group in groupby(rows, key=lambda row: row[:2]):
-        counts[index_name] += 1
-        if counts[index_name] <= PRESENCE_LIMIT // 2:
-            bits = filters[index_name]
-            for offset in range(0, 16, 4):
-                bit = int(sha[offset:offset + 4], 16)
-                bits[bit >> 3] |= 1 << (bit & 7)
-        write_result_pages(root / index_name / sha[:2] / sha, (
-            {"export": f"{pkg}::{symbol}", "version": ver, "kind": kind}
-            | (json.loads(contract) if contract is not None else {})
-            for _, _, pkg, symbol, ver, kind, contract in group
-        ))
-    for name, count in counts.items():
+    for name, index in groupby(rows, key=lambda row: row[0]):
+        directory = root / name
+        width = 0
+        # Keep spare capacity in sharded indexes for uneven hash distribution.
+        if counts[name] > PRESENCE_LIMIT // 2:
+            width = 1
+            while width < 4 and counts[name] > (16 ** width) * PRESENCE_LIMIT // 4:
+                width += 1
+        presence = directory / "presence-v1.bin"
+        for prefix, shard in groupby(index, key=lambda row: row[1][:width]):
+            bits = bytearray(PRESENCE_LIMIT)
+            count = 0
+            for sha, group in groupby(shard, key=lambda row: row[1]):
+                count += 1
+                if count <= PRESENCE_LIMIT // 2:
+                    for offset in range(width, width + 16, 4):
+                        bit = int(sha[offset:offset + 4], 16)
+                        bits[bit >> 3] |= 1 << (bit & 7)
+                write_result_pages(directory / sha[:2] / sha, (
+                    {"export": f"{pkg}::{symbol}", "version": ver, "kind": kind}
+                    | (json.loads(contract) if contract is not None else {})
+                    for _, _, pkg, symbol, ver, kind, contract in group
+                ))
+            path = directory / "presence-shards-v1" / f"{prefix}.bin" if width else presence
+            write_presence(path, bits, count)
+        if width:
+            directory.mkdir(parents=True, exist_ok=True)
+            presence.write_bytes(PRESENCE_SHARDED + bytes((width,)))
+    for name in ARTIFACT_INDEXES:
         directory = root / name
         write_json(directory / "index.json", {"schema": 1})
-        presence = directory / "presence-v1.bin"
-        if count > PRESENCE_LIMIT // 2:
-            presence.unlink(missing_ok=True)
-            continue
-        size = 256
-        while size < count * 2:
-            size *= 2
-        folded = bytearray(size)
-        for i, byte in enumerate(filters[name]):
-            folded[i & (size - 1)] |= byte
-        presence.write_bytes(hashlib.sha256(folded).digest() + folded)
+        if name not in counts:
+            write_presence(directory / "presence-v1.bin", bytearray(PRESENCE_LIMIT), 0)
 
 
 def build(root: Path, publish: bool = False) -> int:
