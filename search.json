@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T18:39:32Z",
+  "generated_at": "2026-12-04T19:57:38Z",
   "packages": [
     {
       "name": "aigate",
@@ -94,10 +94,49 @@
       ]
     },
     {
+      "name": "base64",
+      "latest": "0.1.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/base64",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
+      "name": "blake3",
+      "latest": "0.1.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/blake3",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
       "name": "boot512",
       "latest": "0.1.0",
       "description": "",
       "repo": "https://github.com/asmrsh/boot512",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
+      "name": "byteorder",
+      "latest": "0.1.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/byteorder",
       "arch": [],
       "abi": [],
       "os": [],
@@ -290,6 +329,19 @@
       "versions": [
         "0.3.0",
         "0.3.1"
+      ]
+    },
+    {
+      "name": "memchr",
+      "latest": "0.1.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/memchr",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0"
       ]
     },
     {
