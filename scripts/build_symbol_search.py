@@ -90,8 +90,8 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
         PRIMARY KEY (term, symbol, package)
     ) WITHOUT ROWID""")
     db.execute("""CREATE TABLE artifacts (
-        sha TEXT, package TEXT, version TEXT, symbol TEXT, kind TEXT,
-        PRIMARY KEY (sha, package, symbol, version)
+        index_name TEXT, sha TEXT, package TEXT, version TEXT, symbol TEXT, kind TEXT,
+        PRIMARY KEY (index_name, sha, package, symbol, version)
     ) WITHOUT ROWID""")
 
     @lru_cache(maxsize=64)
@@ -165,8 +165,15 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
                 sha = artifact["sha256"]
                 if not isinstance(sha, str) or not re.fullmatch(r"[a-f0-9]{64}", sha):
                     raise ValueError(f"{package}::{symbol}@{version}: invalid artifact SHA-256")
-                db.execute("INSERT INTO artifacts VALUES (?, ?, ?, ?, ?)",
-                           (sha, package, version, symbol, record.get("kind") or artifact["kind"]))
+                db.execute("INSERT INTO artifacts VALUES (?, ?, ?, ?, ?, ?)",
+                           ("artifacts", sha, package, version, symbol, record.get("kind") or artifact["kind"]))
+                if "code_sha256" in record:
+                    code = record["code_sha256"]
+                    if (record.get("kind") != "function" or not isinstance(code, str)
+                            or not re.fullmatch(r"[a-f0-9]{64}", code)):
+                        raise ValueError(f"{package}::{symbol}@{version}: invalid machine-code SHA-256")
+                    db.execute("INSERT INTO artifacts VALUES (?, ?, ?, ?, ?, ?)",
+                               ("code", code, package, version, symbol, "function"))
         if publish:
             write_json(source, {package: versions for package, versions in rows.items() if versions})
     db.commit()
@@ -216,16 +223,16 @@ def write_search(root: Path, db: sqlite3.Connection, kind=None) -> int:
 
 
 def write_artifacts(root, db):
-    rows = db.execute("SELECT sha, package, symbol, version, kind FROM artifacts "
-                      "ORDER BY sha, package, symbol, version")
-    for sha, group in groupby(rows, key=lambda row: row[0]):
+    rows = db.execute("SELECT index_name, sha, package, symbol, version, kind FROM artifacts "
+                      "ORDER BY index_name, sha, package, symbol, version")
+    for (index_name, sha), group in groupby(rows, key=lambda row: row[:2]):
         page = 1
         current = list(islice(group, PAGE_SIZE))
         while current:
             following = list(islice(group, PAGE_SIZE))
-            write_json(root / "artifacts" / sha[:2] / sha / f"{page}.json", {
+            write_json(root / index_name / sha[:2] / sha / f"{page}.json", {
                 "results": [{"export": f"{pkg}::{symbol}", "version": ver, "kind": kind}
-                            for _, pkg, symbol, ver, kind in current],
+                            for _, _, pkg, symbol, ver, kind in current],
                 "next_page": page + 1 if following else None,
             })
             current = following
@@ -250,6 +257,7 @@ def build(root: Path, publish: bool = False) -> int:
         finally:
             db.close()
     write_json(root / "artifacts" / "index.json", {"schema": 1})
+    write_json(root / "code" / "index.json", {"schema": 1})
     write_json(root / "exports" / "index.json", {"schema": 1})
     write_json(root / "pins" / "index.json", {"schema": 1})
     write_json(root / "history" / "index.json", {"schema": 1})

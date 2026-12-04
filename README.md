@@ -43,6 +43,10 @@ The deployment also generates
 `reuse/v1/artifacts/<first-two-hex>/<sha256>/<page>.json`. Each page lists up to
 32 exports whose primary sparse artifact has that exact decoded SHA-256.
 Shared support objects do not create a match for every export that uses them.
+
+Packages that publish a `code_sha256` fingerprint also appear under
+`reuse/v1/code/<first-two-hex>/<sha256>/<page>.json`. This index matches the raw
+code-section bytes of standalone x86-64 functions, ignoring their symbol names.
 Withdrawn versions are omitted from the deployed package and symbol shards,
 qualified lookups and search pages. Git retains the release history for review
 and unyanking. Existing lockfiles continue to restore their hashed artifacts
