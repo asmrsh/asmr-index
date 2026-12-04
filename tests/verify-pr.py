@@ -75,6 +75,16 @@ class VerifyPackage(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "one regular"):
             check_archive(ENTRY, [("asmr.toml", MANIFEST), ("widget/asmr.toml", MANIFEST)])
 
+    def test_whole_release_can_add_link_dependencies(self):
+        manifest = MANIFEST + b'[release.dependencies]\njit = "0.1.7"\n'
+        entry = dict(ENTRY, deps={"std": "^0.5", "jit": "0.1.7"})
+        check_archive(entry, [("asmr.toml", manifest)])
+        with self.assertRaisesRegex(RuntimeError, "differ"):
+            check_archive(ENTRY, [("asmr.toml", manifest)])
+        repeated = manifest + b'std = "^0.5"\n'
+        with self.assertRaisesRegex(RuntimeError, "distinct"):
+            check_archive(entry, [("asmr.toml", repeated)])
+
     def test_foreign_redirect_and_missing_auth(self):
         redirect = verify.ReleaseRedirect()
         with self.assertRaisesRegex(RuntimeError, "outside"):

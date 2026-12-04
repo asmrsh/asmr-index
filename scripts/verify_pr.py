@@ -147,7 +147,16 @@ def verify_manifest(tf: tarfile.TarFile, entry: dict) -> None:
         raise RuntimeError("Manifest package name or version differs from the registry entry")
     if package.get("kind", "lib") != entry.get("kind", "lib"):
         raise RuntimeError("Manifest package kind differs from the registry entry")
-    if manifest.get("dependencies", {}) != dependencies(entry):
+    release = manifest.get("release", {})
+    if not isinstance(release, dict):
+        raise RuntimeError("Manifest release section must be a table")
+    build_dependencies = manifest.get("dependencies", {})
+    release_dependencies = release.get("dependencies", {})
+    if not isinstance(build_dependencies, dict) or not isinstance(release_dependencies, dict):
+        raise RuntimeError("Manifest dependency sections must be tables")
+    if build_dependencies.keys() & release_dependencies.keys():
+        raise RuntimeError("Manifest dependency sections must name distinct packages")
+    if build_dependencies | release_dependencies != dependencies(entry):
         raise RuntimeError("Manifest dependencies differ from the registry entry")
 
     if entry.get("kind", "lib") != "lib":
