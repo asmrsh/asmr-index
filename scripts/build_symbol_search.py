@@ -26,6 +26,7 @@ CONTRACT_LIMIT = 384
 METADATA_LIMIT = 1 << 20
 FINGERPRINTS = (
     ("code_sha256", "code", "function"),
+    ("private_code_sha256", "code", "function"),
     ("macro_sha256", "macros", "macro"),
     ("macro_params_sha256", "macro-params", "macro"),
 )
@@ -35,6 +36,7 @@ DEPENDENT_FINGERPRINTS = (
 )
 SEARCH_RECORDS = {
     "function": ("code-records", "o", "code_sha256", set()),
+    "private-code": ("private-code-records", "o", "private_code_sha256", set()),
     "macro": ("macro-records", "inc", "macro_sha256", {"macro_params_sha256"}),
     "macro-deps": ("macro-dep-records", "inc", "macro_deps_sha256", {"macro_deps_params_sha256"}),
 }
@@ -161,9 +163,12 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
         return json.loads(data)
 
     @lru_cache(maxsize=256)
-    def fingerprint_record(package, version, pointer, kind):
+    def fingerprint_record(package, version, pointer, kind, symbol=None):
         directory, _, field, optional = SEARCH_RECORDS[kind]
-        path = root / directory / package / version / f"{pointer}.json"
+        destination = root / directory / package / version
+        if symbol is not None:
+            destination /= symbol
+        path = destination / f"{pointer}.json"
         try:
             with path.open("rb") as stream:
                 data = stream.read(513)
@@ -233,10 +238,16 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
                            ("artifacts", sha, package, version, symbol, kind, contract))
                 requires = record.get("requires")
                 dependent = kind == "macro" and bool(requires)
-                storage_kind = "macro-deps" if dependent else kind
-                storage = SEARCH_RECORDS.get(storage_kind) if isinstance(storage_kind, str) else None
-                if storage and len(files) == 1 and artifact["kind"] == storage[1]:
-                    extra = fingerprint_record(package, version, pointer, storage_kind)
+                storage_kinds = ["macro-deps" if dependent else kind] if isinstance(kind, str) else []
+                if kind == "function":
+                    storage_kinds.append("private-code")
+                for storage_kind in storage_kinds:
+                    storage = SEARCH_RECORDS.get(storage_kind)
+                    if (not storage or (storage_kind != "private-code" and len(files) != 1)
+                            or any(file["kind"] != storage[1] for file in files)):
+                        continue
+                    extra = fingerprint_record(package, version, pointer, storage_kind,
+                                               symbol if storage_kind == "private-code" else None)
                     if extra is not None:
                         fingerprints = {field: value for field, value in extra.items() if field != "artifact_sha256"}
                         if (extra["artifact_sha256"] != sha
