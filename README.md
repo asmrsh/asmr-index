@@ -49,6 +49,8 @@ Shared support objects do not create a match for every export that uses them.
 Packages that publish a `code_sha256` fingerprint also appear under
 `reuse/v1/code/<first-two-hex>/<sha256>/<page>.json`. This index matches the raw
 code-section bytes of standalone x86-64 functions, ignoring their symbol names.
+Macro fingerprints use `reuse/v1/macros/<first-two-hex>/<sha256>/<page>.json`
+and match GAS parameters and body text independently of the exported name.
 Withdrawn versions are omitted from the deployed package and symbol shards,
 qualified lookups and search pages. Git retains the release history for review
 and unyanking. Existing lockfiles continue to restore their hashed artifacts

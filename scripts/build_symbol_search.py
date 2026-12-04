@@ -20,6 +20,10 @@ EXPORT_KINDS = ("alias", "constant", "data", "function", "macro")
 CONTRACT_FIELDS = {"function": "declared_contract", "macro": "signature", "constant": "value"}
 CONTRACT_LIMIT = 384
 METADATA_LIMIT = 1 << 20
+FINGERPRINTS = (
+    ("code_sha256", "code", "function"),
+    ("macro_sha256", "macros", "macro"),
+)
 
 
 def compact_json(value):
@@ -185,13 +189,15 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
                     raise ValueError(f"{package}::{symbol}@{version}: invalid artifact SHA-256")
                 db.execute("INSERT INTO artifacts VALUES (?, ?, ?, ?, ?, ?)",
                            ("artifacts", sha, package, version, symbol, record.get("kind") or artifact["kind"]))
-                if "code_sha256" in record:
-                    code = record["code_sha256"]
-                    if (record.get("kind") != "function" or not isinstance(code, str)
-                            or not re.fullmatch(r"[a-f0-9]{64}", code)):
-                        raise ValueError(f"{package}::{symbol}@{version}: invalid machine-code SHA-256")
+                for field, index_name, kind in FINGERPRINTS:
+                    if field not in record:
+                        continue
+                    key = record[field]
+                    if (record.get("kind") != kind or not isinstance(key, str)
+                            or not re.fullmatch(r"[a-f0-9]{64}", key)):
+                        raise ValueError(f"{package}::{symbol}@{version}: invalid {field}")
                     db.execute("INSERT INTO artifacts VALUES (?, ?, ?, ?, ?, ?)",
-                               ("code", code, package, version, symbol, "function"))
+                               (index_name, key, package, version, symbol, kind))
         if publish:
             write_json(source, {package: versions for package, versions in rows.items() if versions})
     db.commit()
@@ -293,6 +299,7 @@ def build(root: Path, publish: bool = False) -> int:
             db.close()
     write_json(root / "artifacts" / "index.json", {"schema": 1})
     write_json(root / "code" / "index.json", {"schema": 1})
+    write_json(root / "macros" / "index.json", {"schema": 1})
     write_json(root / "exports" / "index.json", {"schema": 1})
     write_json(root / "pins" / "index.json", {"schema": 1})
     write_json(root / "history" / "index.json", {"schema": 1})
