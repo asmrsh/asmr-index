@@ -34,6 +34,33 @@ def project_releases(registry: Path, db: sqlite3.Connection) -> None:
                                     for row, record in zip(rows, records) if record[2]))
 
 
+def version_key(value):
+    parts = tuple(map(int, value.split(".")))
+    return parts + (0,) * (3 - len(parts))
+
+
+def write_history(root, entry, versions, ranked):
+    def pages(scope, rows):
+        key = hashlib.sha256(f"{entry}@{scope}".encode()).hexdigest()
+        folder = root / "history" / key[:2] / key
+        page = 1
+        current = list(islice(rows, PAGE_SIZE))
+        while current:
+            following = list(islice(rows, PAGE_SIZE))
+            write_json(folder / f"{page}.json", {
+                "versions": {v: versions[v] for v in current},
+                "next_page": page + 1 if following else None,
+            })
+            page += 1
+            current = following
+
+    pages("*", iter(ranked))
+    for width in (1, 2, 3):
+        eligible = (v for v in ranked if not any(version_key(v)[:width - 1]))
+        for prefix, rows in groupby(eligible, key=lambda v: version_key(v)[:width]):
+            pages(".".join(map(str, prefix)), rows)
+
+
 def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
     db.execute("""CREATE TABLE hits (
         term TEXT, symbol TEXT, package TEXT, version TEXT,
@@ -63,13 +90,14 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
             write_json(root / "exports" / key[:2] / f"{key}.json", versions)
             exact = defaultdict(dict)
             for version, pointer in versions.items():
-                parts = tuple(map(int, version.split(".")))
-                canonical = ".".join(map(str, parts + (0,) * (3 - len(parts))))
+                canonical = ".".join(map(str, version_key(version)))
                 exact[canonical][version] = pointer
             for canonical, pointers in exact.items():
                 pin = hashlib.sha256(f"{package}::{symbol}@{canonical}".encode()).hexdigest()
                 write_json(root / "pins" / pin[:2] / f"{pin}.json", pointers)
-            latest = max(versions, key=lambda v: tuple(map(int, v.split("."))))
+            ranked = sorted(versions, key=version_key, reverse=True)
+            latest = ranked[0]
+            write_history(root, f"{package}::{symbol}", versions, ranked)
             latest_pin = hashlib.sha256(f"{package}::{symbol}@latest".encode()).hexdigest()
             write_json(root / "pins" / latest_pin[:2] / f"{latest_pin}.json", {latest: versions[latest]})
             db.executemany("INSERT INTO hits VALUES (?, ?, ?, ?)",
@@ -129,6 +157,7 @@ def build(root: Path, publish: bool = False) -> int:
             db.close()
     write_json(root / "exports" / "index.json", {"schema": 1})
     write_json(root / "pins" / "index.json", {"schema": 1})
+    write_json(root / "history" / "index.json", {"schema": 1})
     return count
 
 
