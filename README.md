@@ -52,7 +52,7 @@ The deployment also generates
 Shared support objects do not create a match for every export that uses them.
 Fingerprint pages include available short API contracts for each matched
 version, so a client can check the interface without another metadata request.
-Artifact and fingerprint indexes with up to 4,096 distinct digests publish a
+API search, artifact and fingerprint indexes with up to 4,096 distinct query digests publish a
 `presence-v1.bin` Bloom filter with a SHA-256 checksum and a 256-byte to 8-KiB
 bitmap. For larger indexes, that file gives the hash-prefix width of the
 filters under `presence-shards-v1/`. Batch clients only fetch shards with

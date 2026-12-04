@@ -381,13 +381,14 @@ def write_result_pages(bucket: Path, rows) -> None:
     pages.write(None)
 
 
-def write_pages(root: Path, query: str, hits, *, exact=False) -> None:
+def write_pages(root: Path, db: sqlite3.Connection, query: str, hits, *, exact=False) -> None:
     sha = hashlib.sha256(query.encode()).hexdigest()
     search = root / "search"
     if exact:
         search /= "exact"
 
     def writer(directory):
+        db.execute("INSERT INTO search_keys VALUES (?, ?)", (directory.relative_to(root).as_posix(), sha))
         return ResultPages(directory / sha[:2] / sha)
 
     # Stream the group once and retain only the current page for each index.
@@ -416,17 +417,17 @@ def write_search(root: Path, db: sqlite3.Connection) -> int:
                FROM hits JOIN latest_exports USING (symbol, package)"""
     query = db.execute(table + " ORDER BY term, symbol, package")
     for term, hits in groupby(query, key=lambda hit: hit[0]):
-        write_pages(root, term, hits)
+        write_pages(root, db, term, hits)
         count += 1
 
     query = db.execute(table + " ORDER BY package, term, symbol")
     for (package, term), hits in groupby(query, key=lambda hit: (hit[2], hit[0])):
-        write_pages(root, f"{package}::{term}", hits)
+        write_pages(root, db, f"{package}::{term}", hits)
 
     query = db.execute("SELECT '', symbol, package, version, kind, contract "
                        "FROM latest_exports ORDER BY package, symbol")
     for package, hits in groupby(query, key=lambda hit: hit[2]):
-        write_pages(root, f"{package}::", hits)
+        write_pages(root, db, f"{package}::", hits)
     return count
 
 
@@ -434,10 +435,10 @@ def write_exact_search(root: Path, db: sqlite3.Connection) -> None:
     table = "SELECT symbol, symbol, package, version, kind, contract FROM latest_exports"
     query = db.execute(table + " ORDER BY symbol, package")
     for symbol, hits in groupby(query, key=lambda hit: hit[1]):
-        write_pages(root, symbol, hits, exact=True)
+        write_pages(root, db, symbol, hits, exact=True)
     query = db.execute(table + " ORDER BY package, symbol")
     for (package, symbol), hits in groupby(query, key=lambda hit: (hit[2], hit[1])):
-        write_pages(root, f"{package}::{symbol}", hits, exact=True)
+        write_pages(root, db, f"{package}::{symbol}", hits, exact=True)
 
 
 def write_presence(path, bits, count):
@@ -455,43 +456,54 @@ def write_presence(path, bits, count):
     path.write_bytes(hashlib.sha256(folded).digest() + folded)
 
 
+def write_presence_index(directory, hashes, total):
+    width = 0
+    # Keep spare capacity in sharded indexes for uneven hash distribution.
+    if total > PRESENCE_LIMIT // 2:
+        width = 1
+        while width < 4 and total > (16 ** width) * PRESENCE_LIMIT // 4:
+            width += 1
+    presence = directory / "presence-v1.bin"
+    for prefix, shard in groupby(hashes, key=lambda sha: sha[:width]):
+        bits = bytearray(PRESENCE_LIMIT)
+        count = 0
+        for sha in shard:
+            count += 1
+            if count <= PRESENCE_LIMIT // 2:
+                for offset in range(width, width + 16, 4):
+                    bit = int(sha[offset:offset + 4], 16)
+                    bits[bit >> 3] |= 1 << (bit & 7)
+        path = directory / "presence-shards-v1" / f"{prefix}.bin" if width else presence
+        write_presence(path, bits, count)
+    if width:
+        directory.mkdir(parents=True, exist_ok=True)
+        presence.write_bytes(PRESENCE_SHARDED + bytes((width,)))
+    elif not total:
+        write_presence(presence, bytearray(PRESENCE_LIMIT), 0)
+
+
+def write_search_presence(root, db):
+    counts = db.execute("SELECT directory, count(*) FROM search_keys GROUP BY directory")
+    for directory, total in counts:
+        rows = db.execute("SELECT sha FROM search_keys WHERE directory = ? ORDER BY sha", (directory,))
+        write_presence_index(root / directory, (sha for sha, in rows), total)
+
+
 def write_artifacts(root, db):
     counts = dict(db.execute("SELECT index_name, count(DISTINCT sha) FROM artifacts GROUP BY index_name"))
     rows = db.execute("SELECT index_name, sha, package, symbol, version, kind, contract FROM artifacts "
                       "ORDER BY index_name, sha, package, symbol, version")
-    for name, index in groupby(rows, key=lambda row: row[0]):
-        directory = root / name
-        width = 0
-        # Keep spare capacity in sharded indexes for uneven hash distribution.
-        if counts[name] > PRESENCE_LIMIT // 2:
-            width = 1
-            while width < 4 and counts[name] > (16 ** width) * PRESENCE_LIMIT // 4:
-                width += 1
-        presence = directory / "presence-v1.bin"
-        for prefix, shard in groupby(index, key=lambda row: row[1][:width]):
-            bits = bytearray(PRESENCE_LIMIT)
-            count = 0
-            for sha, group in groupby(shard, key=lambda row: row[1]):
-                count += 1
-                if count <= PRESENCE_LIMIT // 2:
-                    for offset in range(width, width + 16, 4):
-                        bit = int(sha[offset:offset + 4], 16)
-                        bits[bit >> 3] |= 1 << (bit & 7)
-                write_result_pages(directory / sha[:2] / sha, (
-                    {"export": f"{pkg}::{symbol}", "version": ver, "kind": kind}
-                    | (json.loads(contract) if contract is not None else {})
-                    for _, _, pkg, symbol, ver, kind, contract in group
-                ))
-            path = directory / "presence-shards-v1" / f"{prefix}.bin" if width else presence
-            write_presence(path, bits, count)
-        if width:
-            directory.mkdir(parents=True, exist_ok=True)
-            presence.write_bytes(PRESENCE_SHARDED + bytes((width,)))
+    for (name, sha), group in groupby(rows, key=lambda row: row[:2]):
+        write_result_pages(root / name / sha[:2] / sha, (
+            {"export": f"{pkg}::{symbol}", "version": ver, "kind": kind}
+            | (json.loads(contract) if contract is not None else {})
+            for _, _, pkg, symbol, ver, kind, contract in group
+        ))
     for name in ARTIFACT_INDEXES:
         directory = root / name
         write_json(directory / "index.json", {"schema": 1})
-        if name not in counts:
-            write_presence(directory / "presence-v1.bin", bytearray(PRESENCE_LIMIT), 0)
+        rows = db.execute("SELECT DISTINCT sha FROM artifacts WHERE index_name = ? ORDER BY sha", (name,))
+        write_presence_index(directory, (sha for sha, in rows), counts.get(name, 0))
 
 
 def build(root: Path, publish: bool = False) -> int:
@@ -505,8 +517,12 @@ def build(root: Path, publish: bool = False) -> int:
                 project_releases(root.resolve().parent.parent, db)
                 write_release_heads(root, db)
             collect(root, db, publish)
+            db.execute("""CREATE TABLE search_keys (
+                directory TEXT, sha TEXT, PRIMARY KEY (directory, sha)
+            ) WITHOUT ROWID""")
             count = write_search(root, db)
             write_exact_search(root, db)
+            write_search_presence(root, db)
             write_artifacts(root, db)
         finally:
             db.close()
