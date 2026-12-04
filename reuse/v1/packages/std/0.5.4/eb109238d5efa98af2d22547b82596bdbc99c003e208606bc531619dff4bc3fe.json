@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"std/STD_SYS_GETDENTS64","sha256":"148dc59027fa6ca28e0d268d4a5ab12b8fba838c0f3efe9915aa44c414dd7b1e","size":63,"url":"https://github.com/asmrsh/std/releases/download/v0.5.4/reuse-148dc59027fa6ca28e0d268d4a5ab12b8fba838c0f3efe9915aa44c414dd7b1e.inc"}],"kind":"constant","requires":[],"value":"217"}

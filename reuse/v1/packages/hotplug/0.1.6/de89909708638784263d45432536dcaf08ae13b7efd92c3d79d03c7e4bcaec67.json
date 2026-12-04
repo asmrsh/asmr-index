@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"hotplug/HOTPLUG_PATCH_SIZE","sha256":"c6457a9f4370656f426eb6d2c6c3f5274c89c59249761a3588bf842b892b1009","size":62,"url":"https://github.com/asmrsh/hotplug/releases/download/v0.1.6/reuse-c6457a9f4370656f426eb6d2c6c3f5274c89c59249761a3588bf842b892b1009.inc"}],"kind":"constant","requires":[],"value":"32"}

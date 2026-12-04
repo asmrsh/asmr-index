@@ -1,0 +1,1 @@
+{"files":[{"kind":"inc","name":"std/STD_HEX_MASK","sha256":"d11011592664c7dc0a4180a8a4b1e5034ba02a1445262c2ad4727e621e6231ca","size":50,"url":"https://github.com/asmrsh/std/releases/download/v0.5.4/reuse-d11011592664c7dc0a4180a8a4b1e5034ba02a1445262c2ad4727e621e6231ca.inc"}],"kind":"constant","requires":[],"value":"15"}
