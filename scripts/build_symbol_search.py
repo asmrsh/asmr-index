@@ -15,13 +15,20 @@ import tempfile
 from build_search_index import package_shards
 
 PAGE_SIZE = 32
+PAGE_LIMIT = 32 << 10
 EXPORT_KINDS = ("alias", "constant", "data", "function", "macro")
+CONTRACT_FIELDS = {"function": "declared_contract", "macro": "signature", "constant": "value"}
+CONTRACT_LIMIT = 384
 METADATA_LIMIT = 1 << 20
+
+
+def compact_json(value):
+    return json.dumps(value, separators=(",", ":"))
 
 
 def write_json(path: Path, value) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, separators=(",", ":")) + "\n")
+    path.write_text(compact_json(value) + "\n")
 
 
 def project_releases(registry: Path, db: sqlite3.Connection) -> None:
@@ -86,8 +93,12 @@ def write_history(root, entry, versions, ranked):
 
 def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
     db.execute("""CREATE TABLE hits (
-        term TEXT, symbol TEXT, package TEXT, version TEXT, kind TEXT,
+        term TEXT, symbol TEXT, package TEXT,
         PRIMARY KEY (term, symbol, package)
+    ) WITHOUT ROWID""")
+    db.execute("""CREATE TABLE latest_exports (
+        symbol TEXT, package TEXT, version TEXT, kind TEXT, contract TEXT,
+        PRIMARY KEY (symbol, package)
     ) WITHOUT ROWID""")
     db.execute("""CREATE TABLE artifacts (
         index_name TEXT, sha TEXT, package TEXT, version TEXT, symbol TEXT, kind TEXT,
@@ -151,9 +162,16 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
             write_json(root / "pins" / latest_pin[:2] / f"{latest_pin}.json", {latest: versions[latest]})
             latest_record = metadata(package, latest, versions[latest]) or {}
             kind = latest_record.get("kind")
-            db.executemany("INSERT INTO hits VALUES (?, ?, ?, ?, ?)",
-                           ((term, symbol, package, latest, kind if kind in EXPORT_KINDS else None)
-                            for term in terms))
+            kind = kind if kind in EXPORT_KINDS else None
+            field = CONTRACT_FIELDS.get(kind)
+            contract = latest_record.get(field) if field else None
+            if (not isinstance(contract, str) or not contract.strip()
+                    or len(contract) > CONTRACT_LIMIT or len(compact_json(contract)) > CONTRACT_LIMIT):
+                contract = None
+            db.execute("INSERT INTO latest_exports VALUES (?, ?, ?, ?, ?)",
+                       (symbol, package, latest, kind, contract))
+            db.executemany("INSERT INTO hits VALUES (?, ?, ?)",
+                           ((term, symbol, package) for term in terms))
             for version, pointer in versions.items():
                 record = metadata(package, version, pointer) or {}
                 files = record.get("files", [])
@@ -189,11 +207,27 @@ def write_pages(root: Path, query: str, hits, kind=None) -> None:
     current = list(islice(hits, PAGE_SIZE))
     while current:
         following = list(islice(hits, PAGE_SIZE))
+        results = []
+        projections = []
+        for _, symbol, package, version, export_kind, contract in current:
+            results.append({"export": f"{package}::{symbol}", "version": version})
+            projection = {}
+            if export_kind is not None:
+                projection["kind"] = export_kind
+            if contract is not None:
+                projection[CONTRACT_FIELDS[export_kind]] = contract
+            projections.append(projection)
         record = {
-            "results": [{"export": f"{pkg}::{symbol}", "version": ver}
-                        for _, symbol, pkg, ver in current],
+            "results": results,
             "next_page": page + 1 if following else None,
         }
+        available = PAGE_LIMIT - len(compact_json(record)) - 1
+        for row, projection in zip(results, projections, strict=True):
+            if projection:
+                extra = len(compact_json(projection)) - 1
+                if extra <= available:
+                    row.update(projection)
+                    available -= extra
         write_json(bucket / f"{page}.json", record)
         current = following
         page += 1
@@ -201,7 +235,8 @@ def write_pages(root: Path, query: str, hits, kind=None) -> None:
 
 def write_search(root: Path, db: sqlite3.Connection, kind=None) -> int:
     count = 0
-    table = "SELECT term, symbol, package, version FROM hits"
+    table = """SELECT term, symbol, package, version, kind, contract
+               FROM hits JOIN latest_exports USING (symbol, package)"""
     params = ()
     if kind is not None:
         table += " WHERE kind = ?"
