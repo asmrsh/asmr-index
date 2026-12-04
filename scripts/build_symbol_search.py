@@ -302,9 +302,11 @@ def write_result_pages(bucket: Path, rows) -> None:
         write_json(bucket / f"{page}.json", {"results": results, "next_page": None})
 
 
-def write_pages(root: Path, query: str, hits, kind=None) -> None:
+def write_pages(root: Path, query: str, hits, kind=None, *, exact=False) -> None:
     key = hashlib.sha256(query.encode()).hexdigest()
     search = root / "search"
+    if exact:
+        search /= "exact"
     if kind is not None:
         search = search / "kinds" / kind
 
@@ -344,6 +346,20 @@ def write_search(root: Path, db: sqlite3.Connection, kind=None) -> int:
     return count
 
 
+def write_exact_search(root: Path, db: sqlite3.Connection, kind=None) -> None:
+    table = "SELECT symbol, symbol, package, version, kind, contract FROM latest_exports"
+    params = ()
+    if kind is not None:
+        table += " WHERE kind = ?"
+        params = (kind,)
+    query = db.execute(table + " ORDER BY symbol, package", params)
+    for symbol, hits in groupby(query, key=lambda hit: hit[1]):
+        write_pages(root, symbol, hits, kind, exact=True)
+    query = db.execute(table + " ORDER BY package, symbol", params)
+    for (package, symbol), hits in groupby(query, key=lambda hit: (hit[2], hit[1])):
+        write_pages(root, f"{package}::{symbol}", hits, kind, exact=True)
+
+
 def write_artifacts(root, db):
     rows = db.execute("SELECT index_name, sha, package, symbol, version, kind, contract FROM artifacts "
                       "ORDER BY index_name, sha, package, symbol, version")
@@ -367,9 +383,11 @@ def build(root: Path, publish: bool = False) -> int:
                 write_release_heads(root, db)
             collect(root, db, publish)
             count = write_search(root, db)
+            write_exact_search(root, db)
             write_artifacts(root, db)
             for kind in EXPORT_KINDS:
                 write_search(root, db, kind)
+                write_exact_search(root, db, kind)
         finally:
             db.close()
     write_json(root / "artifacts" / "index.json", {"schema": 1})
@@ -382,6 +400,7 @@ def build(root: Path, publish: bool = False) -> int:
     write_json(root / "pins" / "index.json", {"schema": 1})
     write_json(root / "history" / "index.json", {"schema": 1})
     write_json(root / "search" / "kinds" / "index.json", {"schema": 1})
+    write_json(root / "search" / "exact" / "index.json", {"schema": 1})
     return count
 
 
