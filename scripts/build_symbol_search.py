@@ -29,6 +29,10 @@ FINGERPRINTS = (
     ("macro_sha256", "macros", "macro"),
     ("macro_params_sha256", "macro-params", "macro"),
 )
+SEARCH_RECORDS = {
+    "function": ("code-records", "o", "code_sha256", set()),
+    "macro": ("macro-records", "inc", "macro_sha256", {"macro_params_sha256"}),
+}
 
 
 def compact_json(value):
@@ -152,20 +156,22 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
         return json.loads(data)
 
     @lru_cache(maxsize=256)
-    def code_record(package, version, pointer):
-        path = root / "code-records" / package / version / f"{pointer}.json"
+    def fingerprint_record(package, version, pointer, kind):
+        directory, _, field, optional = SEARCH_RECORDS[kind]
+        path = root / directory / package / version / f"{pointer}.json"
         try:
             with path.open("rb") as stream:
-                data = stream.read(257)
+                data = stream.read(513)
         except FileNotFoundError:
             return None
-        if len(data) > 256:
-            raise ValueError(f"{path}: oversized code search record")
+        if len(data) > 512:
+            raise ValueError(f"{path}: oversized {kind} search record")
         row = json.loads(data)
-        if (not isinstance(row, dict) or set(row) != {"artifact_sha256", "code_sha256"}
+        required = {"artifact_sha256", field}
+        if (not isinstance(row, dict) or not required <= row.keys() <= required | optional
                 or any(not isinstance(value, str) or not re.fullmatch(r"[a-f0-9]{64}", value)
                        for value in row.values())):
-            raise ValueError(f"{path}: invalid code search record")
+            raise ValueError(f"{path}: invalid {kind} search record")
         return row
 
     for source in (root / "symbols").glob("*/*.json"):
@@ -220,13 +226,16 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
                 contract = project_contract(record, kind)
                 db.execute("INSERT INTO artifacts VALUES (?, ?, ?, ?, ?, ?, ?)",
                            ("artifacts", sha, package, version, symbol, kind, contract))
-                if record.get("kind") == "function" and len(files) == 1 and artifact["kind"] == "o":
-                    extra = code_record(package, version, pointer)
+                storage = SEARCH_RECORDS.get(kind) if isinstance(kind, str) else None
+                if (storage and len(files) == 1 and artifact["kind"] == storage[1]
+                        and (kind != "macro" or not record.get("requires"))):
+                    extra = fingerprint_record(package, version, pointer, kind)
                     if extra is not None:
+                        fingerprints = {field: value for field, value in extra.items() if field != "artifact_sha256"}
                         if (extra["artifact_sha256"] != sha
-                                or record.get("code_sha256", extra["code_sha256"]) != extra["code_sha256"]):
-                            raise ValueError(f"{package}::{symbol}@{version}: code search record differs from release metadata")
-                        record = record | {"code_sha256": extra["code_sha256"]}
+                                or any(record.get(field, value) != value for field, value in fingerprints.items())):
+                            raise ValueError(f"{package}::{symbol}@{version}: {kind} search record differs from release metadata")
+                        record = record | fingerprints
                 for field, index_name, kind in FINGERPRINTS:
                     if field not in record:
                         continue

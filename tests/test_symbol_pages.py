@@ -31,7 +31,33 @@ class SymbolPages(unittest.TestCase):
             })
             self.assertEqual(record.read_text(), metadata)
             write_json(supplemental, {"artifact_sha256": "c" * 64, "code_sha256": code})
-            with self.assertRaisesRegex(ValueError, "code search record differs"):
+            with self.assertRaisesRegex(ValueError, "function search record differs"):
+                build(root)
+
+    def test_macro_search_record_indexes_exact_and_positional_patterns(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            artifact, exact, positional = "a" * 64, "b" * 64, "c" * 64
+            metadata = compact_json({"kind": "macro", "files": [{"kind": "inc", "sha256": artifact}],
+                                     "signature": "demo_write fd", "requires": []})
+            pointer = hashlib.sha256(metadata.encode()).hexdigest()
+            record = root / "packages/demo/1.0.0" / f"{pointer}.json"
+            record.parent.mkdir(parents=True)
+            record.write_text(metadata)
+            write_json(root / "symbols/00/demo_write.json", {"demo": {"1.0.0": pointer}})
+            supplemental = root / "macro-records/demo/1.0.0" / f"{pointer}.json"
+            write_json(supplemental, {"artifact_sha256": artifact, "macro_sha256": exact,
+                                      "macro_params_sha256": positional})
+            build(root)
+            for directory, sha in (("macros", exact), ("macro-params", positional)):
+                page = json.loads((root / directory / sha[:2] / sha / "1.json").read_bytes())
+                self.assertEqual(page["results"], [
+                    {"export": "demo::demo_write", "version": "1.0.0", "kind": "macro",
+                     "signature": "demo_write fd"},
+                ])
+            self.assertEqual(record.read_text(), metadata)
+            write_json(supplemental, {"artifact_sha256": artifact, "code_sha256": exact})
+            with self.assertRaisesRegex(ValueError, "invalid macro search record"):
                 build(root)
 
     def test_dense_macro_pages_keep_every_projected_contract(self):
