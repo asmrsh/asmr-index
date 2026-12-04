@@ -2,6 +2,7 @@
 """Build qualified export lookups and paged discovery from the exact symbol index."""
 
 import argparse
+from collections import defaultdict
 from functools import lru_cache
 import hashlib
 from itertools import groupby, islice
@@ -60,7 +61,17 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
                 continue
             key = hashlib.sha256(f"{package}::{symbol}".encode()).hexdigest()
             write_json(root / "exports" / key[:2] / f"{key}.json", versions)
+            exact = defaultdict(dict)
+            for version, pointer in versions.items():
+                parts = tuple(map(int, version.split(".")))
+                canonical = ".".join(map(str, parts + (0,) * (3 - len(parts))))
+                exact[canonical][version] = pointer
+            for canonical, pointers in exact.items():
+                pin = hashlib.sha256(f"{package}::{symbol}@{canonical}".encode()).hexdigest()
+                write_json(root / "pins" / pin[:2] / f"{pin}.json", pointers)
             latest = max(versions, key=lambda v: tuple(map(int, v.split("."))))
+            latest_pin = hashlib.sha256(f"{package}::{symbol}@latest".encode()).hexdigest()
+            write_json(root / "pins" / latest_pin[:2] / f"{latest_pin}.json", {latest: versions[latest]})
             db.executemany("INSERT INTO hits VALUES (?, ?, ?, ?)",
                            ((term, symbol, package, latest) for term in terms))
         if publish:
@@ -117,6 +128,7 @@ def build(root: Path, publish: bool = False) -> int:
         finally:
             db.close()
     write_json(root / "exports" / "index.json", {"schema": 1})
+    write_json(root / "pins" / "index.json", {"schema": 1})
     return count
 
 
