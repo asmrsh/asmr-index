@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T02:32:59Z",
+  "generated_at": "2026-12-04T02:44:26Z",
   "packages": [
     {
       "name": "aigate",
@@ -265,7 +265,7 @@
     },
     {
       "name": "liveasm",
-      "latest": "0.1.0",
+      "latest": "0.1.1",
       "description": "",
       "repo": "https://github.com/asmrsh/liveasm",
       "arch": [],
@@ -273,7 +273,8 @@
       "os": [],
       "assembler": [],
       "versions": [
-        "0.1.0"
+        "0.1.0",
+        "0.1.1"
       ]
     },
     {
@@ -324,7 +325,7 @@
     },
     {
       "name": "polyglot",
-      "latest": "0.1.0",
+      "latest": "0.1.1",
       "description": "",
       "repo": "https://github.com/asmrsh/polyglot",
       "arch": [],
@@ -332,7 +333,8 @@
       "os": [],
       "assembler": [],
       "versions": [
-        "0.1.0"
+        "0.1.0",
+        "0.1.1"
       ]
     },
     {
@@ -395,7 +397,7 @@
     },
     {
       "name": "tinyelf",
-      "latest": "0.1.0",
+      "latest": "0.1.1",
       "description": "",
       "repo": "https://github.com/asmrsh/tinyelf",
       "arch": [],
@@ -403,7 +405,8 @@
       "os": [],
       "assembler": [],
       "versions": [
-        "0.1.0"
+        "0.1.0",
+        "0.1.1"
       ]
     },
     {
