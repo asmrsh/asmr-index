@@ -5,7 +5,7 @@ import argparse
 from collections import defaultdict
 from functools import lru_cache
 import hashlib
-from itertools import groupby, islice
+from itertools import combinations, groupby, islice
 import json
 from pathlib import Path
 import re
@@ -46,22 +46,60 @@ def compact_json(value):
     return json.dumps(value, separators=(",", ":"))
 
 
-def project_cost(record):
+def project_cost(record, load_metadata):
     files = record.get("files")
     dependencies = record.get("requires")
     if not isinstance(files, list) or not isinstance(dependencies, list):
         return None
-    sizes = []
+    sizes = {}
+    kinds = {}
     for file in files:
         transfer = file.get("gzip", file) if isinstance(file, dict) else None
         size = transfer.get("size") if isinstance(transfer, dict) else None
         if type(size) is not int or size < 0:
             return None
-        sizes.append(size)
-    return [sum(sizes), len(dependencies)]
+        key = file.get("sha256")
+        if not isinstance(key, str) or not re.fullmatch(r"[a-f0-9]{64}", key):
+            return None
+        if key in sizes and (sizes[key] != size or kinds[key] != file.get("kind")):
+            return None
+        sizes[key] = size
+        kinds[key] = file.get("kind")
+
+    best = sum(sizes.values())
+    if len(sizes) < 2:
+        return [best, len(dependencies)]
+    bundles = []
+    for field, kind in (("bundle_index", "o"), ("object_bundle", "o"), ("header_bundle", "inc")):
+        pointer = record.get(field)
+        count = record.get(f"{field}_member_count")
+        # The resolver considers a grouped bundle for one export only if
+        # its member count is published.
+        if pointer is None or (field != "bundle_index" and count is None):
+            continue
+        if count is not None and (type(count) is not int or not 2 <= count <= len(sizes)):
+            continue
+        meta = load_metadata(pointer)
+        bundle = meta.get("bundle") if isinstance(meta, dict) else None
+        if not isinstance(bundle, dict):
+            continue
+        members, size = bundle.get("members"), bundle.get("size")
+        if (type(size) is not int or size < 0 or not isinstance(members, list) or len(members) < 2
+                or (count is not None and count != len(members))
+                or any(not isinstance(key, str) or kinds.get(key) != kind for key in members)):
+            continue
+        unique = set(members)
+        if len(unique) == len(members) and size < sum(sizes[key] for key in unique):
+            bundles.append((unique, size))
+    for count in range(1, len(bundles) + 1):
+        for selection in combinations(bundles, count):
+            covered = set().union(*(members for members, _ in selection))
+            cost = sum(size for _, size in selection) + sum(sizes[key] for key in sizes.keys() - covered)
+            best = min(best, cost)
+    return [best, len(dependencies)]
 
 
-def project_fields(record, kind, *, search=False):
+def project_fields(record, kind, *, cost=None):
     if not isinstance(kind, str):
         return None
     fields = {}
@@ -70,7 +108,7 @@ def project_fields(record, kind, *, search=False):
         if (isinstance(value, str) and value.strip() and len(value) <= CONTRACT_LIMIT
                 and len(compact_json(value)) <= CONTRACT_LIMIT):
             fields[field] = value
-    if search and (cost := project_cost(record)) is not None:
+    if cost is not None:
         fields["cost"] = cost
     return compact_json(fields) if fields else None
 
@@ -234,8 +272,9 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
             latest_record = metadata(package, latest, versions[latest]) or {}
             kind = latest_record.get("kind")
             kind = kind if kind in EXPORT_KINDS else None
+            cost = project_cost(latest_record, lambda pointer: metadata(package, latest, pointer))
             db.execute("INSERT INTO latest_exports VALUES (?, ?, ?, ?, ?)",
-                       (symbol, package, latest, kind, project_fields(latest_record, kind, search=True)))
+                       (symbol, package, latest, kind, project_fields(latest_record, kind, cost=cost)))
             db.executemany("INSERT INTO hits VALUES (?, ?, ?)",
                            ((term, symbol, package) for term in terms))
             for version, pointer in versions.items():
