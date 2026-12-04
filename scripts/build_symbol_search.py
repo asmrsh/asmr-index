@@ -29,9 +29,14 @@ FINGERPRINTS = (
     ("macro_sha256", "macros", "macro"),
     ("macro_params_sha256", "macro-params", "macro"),
 )
+DEPENDENT_FINGERPRINTS = (
+    ("macro_deps_sha256", "macro-deps", "macro"),
+    ("macro_deps_params_sha256", "macro-deps-params", "macro"),
+)
 SEARCH_RECORDS = {
     "function": ("code-records", "o", "code_sha256", set()),
     "macro": ("macro-records", "inc", "macro_sha256", {"macro_params_sha256"}),
+    "macro-deps": ("macro-dep-records", "inc", "macro_deps_sha256", {"macro_deps_params_sha256"}),
 }
 
 
@@ -226,25 +231,34 @@ def collect(root: Path, db: sqlite3.Connection, publish: bool) -> None:
                 contract = project_contract(record, kind)
                 db.execute("INSERT INTO artifacts VALUES (?, ?, ?, ?, ?, ?, ?)",
                            ("artifacts", sha, package, version, symbol, kind, contract))
-                storage = SEARCH_RECORDS.get(kind) if isinstance(kind, str) else None
-                if (storage and len(files) == 1 and artifact["kind"] == storage[1]
-                        and (kind != "macro" or not record.get("requires"))):
-                    extra = fingerprint_record(package, version, pointer, kind)
+                requires = record.get("requires")
+                dependent = kind == "macro" and bool(requires)
+                storage_kind = "macro-deps" if dependent else kind
+                storage = SEARCH_RECORDS.get(storage_kind) if isinstance(storage_kind, str) else None
+                if storage and len(files) == 1 and artifact["kind"] == storage[1]:
+                    extra = fingerprint_record(package, version, pointer, storage_kind)
                     if extra is not None:
                         fingerprints = {field: value for field, value in extra.items() if field != "artifact_sha256"}
                         if (extra["artifact_sha256"] != sha
                                 or any(record.get(field, value) != value for field, value in fingerprints.items())):
                             raise ValueError(f"{package}::{symbol}@{version}: {kind} search record differs from release metadata")
                         record = record | fingerprints
-                for field, index_name, kind in FINGERPRINTS:
+                for field, index_name, kind in (DEPENDENT_FINGERPRINTS if dependent else FINGERPRINTS):
                     if field not in record:
                         continue
                     key = record[field]
                     if (record.get("kind") != kind or not isinstance(key, str)
                             or not re.fullmatch(r"[a-f0-9]{64}", key)):
                         raise ValueError(f"{package}::{symbol}@{version}: invalid {field}")
+                    projected = contract
+                    if dependent:
+                        if (not isinstance(requires, list)
+                                or any(not isinstance(item, list) or len(item) != 2
+                                       or any(not isinstance(value, str) for value in item) for item in requires)):
+                            raise ValueError(f"{package}::{symbol}@{version}: invalid macro dependencies")
+                        projected = compact_json({**json.loads(contract or "{}"), "requires": requires})
                     db.execute("INSERT INTO artifacts VALUES (?, ?, ?, ?, ?, ?, ?)",
-                               (index_name, key, package, version, symbol, kind, contract))
+                               (index_name, key, package, version, symbol, kind, projected))
         if publish:
             write_json(source, {package: versions for package, versions in rows.items() if versions})
     db.commit()
@@ -351,6 +365,8 @@ def build(root: Path, publish: bool = False) -> int:
     write_json(root / "code" / "index.json", {"schema": 1})
     write_json(root / "macros" / "index.json", {"schema": 1})
     write_json(root / "macro-params" / "index.json", {"schema": 1})
+    write_json(root / "macro-deps" / "index.json", {"schema": 1})
+    write_json(root / "macro-deps-params" / "index.json", {"schema": 1})
     write_json(root / "exports" / "index.json", {"schema": 1})
     write_json(root / "pins" / "index.json", {"schema": 1})
     write_json(root / "history" / "index.json", {"schema": 1})
