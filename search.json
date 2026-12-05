@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T19:57:38Z",
+  "generated_at": "2026-12-05T13:20:42Z",
   "packages": [
     {
       "name": "aigate",
@@ -287,6 +287,25 @@
         "0.2.1",
         "0.2.2",
         "0.2.3"
+      ]
+    },
+    {
+      "name": "lightjunction",
+      "latest": "0.5.2",
+      "description": "Public-key export and local age/OpenPGP file encryption",
+      "repo": "https://github.com/LIghtJUNction/lightjunction",
+      "arch": [
+        "x86_64"
+      ],
+      "abi": [
+        "sysv"
+      ],
+      "os": [
+        "linux"
+      ],
+      "assembler": [],
+      "versions": [
+        "0.5.2"
       ]
     },
     {
