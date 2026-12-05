@@ -445,19 +445,23 @@ def write_exact_search(root: Path, db: sqlite3.Connection) -> None:
         write_pages(root, db, f"{package}::{symbol}", hits, exact=True)
 
 
-def write_presence(path, bits, count):
-    if count > PRESENCE_LIMIT // 2:
+def write_presence(path, hashes, width):
+    capacity = PRESENCE_LIMIT // 2
+    shard = list(islice(hashes, capacity + 1))
+    if len(shard) > capacity:
         path.unlink(missing_ok=True)
         return
     size = 256
-    while size < count * 2:
+    while size < len(shard) * 2:
         size *= 2
-    # Fold into a smaller power-of-two bitmap using only the low hash bits.
-    folded = bytearray(size)
-    for i, byte in enumerate(bits):
-        folded[i & (size - 1)] |= byte
+    bits = bytearray(size)
+    mask = size * 8 - 1
+    for sha in shard:
+        for offset in range(width, width + 16, 4):
+            bit = int(sha[offset:offset + 4], 16) & mask
+            bits[bit >> 3] |= 1 << (bit & 7)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(hashlib.sha256(folded).digest() + folded)
+    path.write_bytes(hashlib.sha256(bits).digest() + bits)
 
 
 def write_presence_index(directory, hashes, total):
@@ -469,21 +473,13 @@ def write_presence_index(directory, hashes, total):
             width += 1
     presence = directory / "presence-v1.bin"
     for prefix, shard in groupby(hashes, key=lambda sha: sha[:width]):
-        bits = bytearray(PRESENCE_LIMIT)
-        count = 0
-        for sha in shard:
-            count += 1
-            if count <= PRESENCE_LIMIT // 2:
-                for offset in range(width, width + 16, 4):
-                    bit = int(sha[offset:offset + 4], 16)
-                    bits[bit >> 3] |= 1 << (bit & 7)
         path = directory / "presence-shards-v1" / f"{prefix}.bin" if width else presence
-        write_presence(path, bits, count)
+        write_presence(path, shard, width)
     if width:
         directory.mkdir(parents=True, exist_ok=True)
         presence.write_bytes(PRESENCE_SHARDED + bytes((width,)))
     elif not total:
-        write_presence(presence, bytearray(PRESENCE_LIMIT), 0)
+        write_presence(presence, iter(()), 0)
 
 
 def write_search_presence(root, db):
