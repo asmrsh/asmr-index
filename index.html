@@ -315,6 +315,7 @@
         <button data-asm="gas">gas</button>
         <button data-asm="nasm">nasm</button>
         <button data-asm="fasm">fasm</button>
+        <button data-asm="wat">wat</button>
       </div>
     </div>
 
@@ -368,6 +369,8 @@
           p.name.toLowerCase().includes(q) ||
           (p.description || '').toLowerCase().includes(q) ||
           (p.arch || []).some(x => x.toLowerCase().includes(q)) ||
+          (p.abi || []).some(x => x.toLowerCase().includes(q)) ||
+          (p.os || []).some(x => x.toLowerCase().includes(q)) ||
           (p.assembler || []).some(x => x.toLowerCase().includes(q))
         );
       });

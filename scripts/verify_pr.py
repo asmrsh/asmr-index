@@ -131,6 +131,69 @@ def dependencies(entry: dict) -> dict[str, str]:
     return declared
 
 
+TARGET_FIELDS = ("arch", "abi", "os", "assembler")
+
+
+def has_wat_target(record: dict, fallback: dict) -> bool:
+    target = record.get("target", {})
+    value = (target.get("assembler", fallback.get("assembler", []))
+             if isinstance(target, dict) else fallback.get("assembler", []))
+    return value == "wat" or (isinstance(value, list) and "wat" in value)
+
+
+def normalize_target(record: dict, fallback: dict) -> dict[str, list[str]]:
+    target = record.get("target", {})
+    if not isinstance(target, dict):
+        raise RuntimeError("WAT target metadata must be a table/object")
+    normalized = {}
+    for field in TARGET_FIELDS:
+        value = target.get(field, fallback.get(field, []))
+        values = [value] if isinstance(value, str) else value
+        if (not isinstance(values, list)
+                or any(not isinstance(item, str) or not item or item.strip() != item
+                       for item in values)):
+            raise RuntimeError(f"WAT target.{field} must be a string or an array of strings")
+        normalized[field] = sorted(set(values))
+    return normalized
+
+
+def verify_wat_manifest(tf: tarfile.TarFile, manifest: dict, entry: dict,
+                        manifest_path: PurePosixPath) -> bool:
+    package = manifest["package"]
+    source = package.get("entry")
+    wat_entry = isinstance(source, str) and source.endswith(".wat")
+    if not (wat_entry or has_wat_target(manifest, package) or has_wat_target(entry, entry)):
+        return False
+
+    target = normalize_target(manifest, package)
+    if target != normalize_target(entry, entry):
+        raise RuntimeError("Manifest WAT target differs from the registry entry")
+    if any(not target[field] for field in TARGET_FIELDS):
+        raise RuntimeError("WAT packages require explicit arch, abi, os and assembler target metadata")
+    if "wat" not in target["assembler"] or "wasm32" not in target["arch"]:
+        raise RuntimeError("WAT entries require assembler wat and arch wasm32")
+    if target["assembler"] == ["wat"]:
+        if target["arch"] != ["wasm32"]:
+            raise RuntimeError("WAT-only packages require arch wasm32")
+        if (target["os"], target["abi"]) not in (
+                (["none"], ["none"]), (["wasi"], ["wasip1"])):
+            raise RuntimeError("WAT-only packages require os/abi none/none or wasi/wasip1")
+
+    if not wat_entry:
+        raise RuntimeError("Published WAT packages require an explicit package.entry ending in .wat")
+    path = PurePosixPath(source)
+    if path.is_absolute() or ".." in path.parts or "\\" in source or "\x00" in source:
+        raise RuntimeError("WAT package.entry must be a relative path within the package")
+    expected = manifest_path.parent / path
+    members = [(PurePosixPath(member.name), member) for member in tf.getmembers()]
+    matches = [member for name, member in members if name == expected]
+    if len(matches) != 1 or not matches[0].isfile() or matches[0].size == 0:
+        raise RuntimeError(f"WAT entry requires one regular, nonempty file: {source}")
+    if any(name in expected.parents and not member.isdir() for name, member in members):
+        raise RuntimeError("WAT entry parent paths must be directories")
+    return True
+
+
 def verify_manifest(tf: tarfile.TarFile, entry: dict) -> None:
     manifests = []
     for member in tf:
@@ -158,6 +221,9 @@ def verify_manifest(tf: tarfile.TarFile, entry: dict) -> None:
         raise RuntimeError("Manifest dependency sections must name distinct packages")
     if build_dependencies | release_dependencies != dependencies(entry):
         raise RuntimeError("Manifest dependencies differ from the registry entry")
+
+    if verify_wat_manifest(tf, manifest, entry, PurePosixPath(manifests[0].name)):
+        return
 
     if entry.get("kind", "lib") != "lib":
         return

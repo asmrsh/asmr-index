@@ -5,7 +5,7 @@ import datetime
 import json
 from pathlib import Path
 
-from verify_pr import is_valid_shard_path, parse_shard
+from verify_pr import has_wat_target, is_valid_shard_path, normalize_target, parse_shard
 
 ROOT = Path(__file__).resolve().parent.parent
 SHARD_PATTERNS = ("1/*", "2/*", "3/*/*", "??/??/*")
@@ -26,7 +26,8 @@ def main() -> None:
         if not active:
             continue
         latest = active[-1]
-        target = latest.get("target", {})
+        target = (normalize_target(latest, latest) if has_wat_target(latest, latest)
+                  else latest.get("target", {}))
         packages.append(
             {
                 "name": latest["name"],

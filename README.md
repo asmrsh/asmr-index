@@ -3,7 +3,7 @@
 [![GitHub Pages](https://img.shields.io/badge/registry-live-10b981?style=flat-square)](https://asmrsh.github.io/asmr-index)
 [![Zero Server](https://img.shields.io/badge/server%20cost-%240%2Fmo-7c3aed?style=flat-square)](https://github.com/asmrsh/asmr)
 
-Official **Sparse Index** for **[asmr](https://github.com/asmrsh/asmr)** — hosted on GitHub Pages with automated PR verification & auto-merge via GitHub Actions.
+Official **Sparse Index** for **[asmr](https://github.com/asmrsh/asmr)** native assembly and WebAssembly text (WAT) packages. GitHub Pages serves the index; GitHub Actions verifies package PRs and merges accepted changes.
 
 ## Layout
 
@@ -12,7 +12,7 @@ asmr-index/
 ├── config.json          # Registry metadata
 ├── search.json          # Auto-generated static search index
 ├── index.html           # Zero-backend Web Explorer
-├── as/mr/asmr-std       # Sharded NDJSON (1 line per version)
+├── 3/s/std              # Sharded NDJSON (1 line per version)
 └── .github/workflows/
     ├── verify-and-merge.yml
     └── pages.yml
@@ -20,13 +20,67 @@ asmr-index/
 
 ## Publishing a Package
 
-```bash
-asmr publish
+Run `asmr package` in the package's source directory to build it and prepare a
+deterministic archive plus one sparse-index JSON record. This command requires
+Python 3.11+ and prepares local artifacts. Release upload and registry
+submission are separate steps.
+
+For a WAT library named `wat-add` at version `0.1.0`:
+
+```sh
+asmr package --target wasm32-unknown-unknown
+# dist/wat-add-0.1.0.tar.gz
+# dist/wat-add-0.1.0.json
 ```
 
-The `asmr` CLI validates namespace prefixes, creates a deterministic `.tar.gz`, publishes a GitHub Release, and opens a PR here. The base branch's verifier checks the author's repository permissions, the release URL and SHA-256, and the package name, version, kind and dependencies declared in the archive. The workflow asks GitHub to squash-merge the verified commit SHA.
+Create the matching `v0.1.0` tag and GitHub release in the repository named by
+`[package].repository`, then upload the archive unchanged. Replace the owner
+below with your repository owner:
 
-Registry operators can configure `PACKAGE_METADATA_TOKEN` with read access to repository metadata when the workflow token cannot verify a publisher's permissions.
+```sh
+gh release upload v0.1.0 dist/wat-add-0.1.0.tar.gz --repo your-github-owner/wat-add
+```
+
+Append the JSON line from `dist/wat-add-0.1.0.json` to `wa/t-/wat-add` in your
+existing registry checkout and submit that shard change. Preserve existing
+versions and checksums; a newly published version is appended once.
+
+The base branch's verifier checks the publisher's repository permissions,
+release URL, SHA-256 and the archived manifest's name, version, kind and
+dependencies. WAT releases additionally require matching normalized target
+metadata and the declared regular `.wat` source entry. The workflow requests
+a squash merge of the exact verified PR commit.
+
+Registry operators can configure `PACKAGE_METADATA_TOKEN` with read access to
+repository metadata when the workflow token cannot verify a publisher's
+permissions.
+
+### WAT source packages
+
+WAT uses the existing package schema. Set `assembler = ["wat"]` in the
+`target` object; the two WAT-only combinations are:
+
+| Build target | `arch` | `os` | `abi` |
+| --- | --- | --- | --- |
+| `wasm32-unknown-unknown` | `["wasm32"]` | `["none"]` | `["none"]` |
+| `wasm32-wasip1` | `["wasm32"]` | `["wasi"]` | `["wasip1"]` |
+
+The source manifest supplies all four target fields under `[target]` or as
+legacy fields under `[package]`; `[target]` takes precedence and scalar values
+are normalized to arrays. It must also supply an explicit relative
+`package.entry` ending in `.wat`. The archive contains that complete source
+module, not a required precompiled `.wasm` or native static library.
+
+Placing a library entry at `include/<package>/module.wat` makes it available
+after `asmr add <package>` and `asmr sync` at
+`.asmr/include/<package>/module.wat`. A consumer can select that file as its
+entry and build a module for its host. ASMR does not combine independent WAT
+modules or translate one native architecture's assembly into another.
+
+`search.json` retains WAT target metadata, and the web explorer provides a
+`wat` filter plus architecture, ABI and OS search. This is package-level
+source distribution. The existing sparse function/macro indexes described
+below continue to describe native ELF objects and GAS includes.
 
 ## Documentation
 
