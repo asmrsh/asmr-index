@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T13:20:42Z",
+  "generated_at": "2026-12-07T14:24:36Z",
   "packages": [
     {
       "name": "aigate",
@@ -44,7 +44,7 @@
     },
     {
       "name": "asmr",
-      "latest": "0.10.15",
+      "latest": "0.11.0",
       "description": "Zero-server, self-hosted assembly package manager written in pure x86_64 assembly",
       "repo": "https://github.com/asmrsh/asmr",
       "arch": [
@@ -90,7 +90,8 @@
         "0.10.12",
         "0.10.13",
         "0.10.14",
-        "0.10.15"
+        "0.10.15",
+        "0.11.0"
       ]
     },
     {
@@ -162,6 +163,19 @@
         "0.4.1",
         "0.4.2",
         "0.4.3"
+      ]
+    },
+    {
+      "name": "compound-text",
+      "latest": "0.1.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/compound-text",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0"
       ]
     },
     {
@@ -255,6 +269,19 @@
       ]
     },
     {
+      "name": "imagecodecs",
+      "latest": "0.1.0",
+      "description": "",
+      "repo": "https://github.com/asmrsh/imagecodecs",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
       "name": "jit",
       "latest": "0.1.7",
       "description": "",
@@ -291,7 +318,7 @@
     },
     {
       "name": "lightjunction",
-      "latest": "0.5.2",
+      "latest": "0.5.5",
       "description": "Public-key export and local age/OpenPGP file encryption",
       "repo": "https://github.com/LIghtJUNction/lightjunction",
       "arch": [
@@ -305,7 +332,8 @@
       ],
       "assembler": [],
       "versions": [
-        "0.5.2"
+        "0.5.2",
+        "0.5.5"
       ]
     },
     {
@@ -434,6 +462,24 @@
       ]
     },
     {
+      "name": "sfnt",
+      "latest": "0.1.5",
+      "description": "",
+      "repo": "https://github.com/asmrsh/sfnt",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0",
+        "0.1.1",
+        "0.1.2",
+        "0.1.3",
+        "0.1.4",
+        "0.1.5"
+      ]
+    },
+    {
       "name": "sha256",
       "latest": "0.2.3",
       "description": "",
@@ -495,6 +541,37 @@
         "0.2.1",
         "0.2.2",
         "0.2.3"
+      ]
+    },
+    {
+      "name": "unicode",
+      "latest": "0.1.1",
+      "description": "",
+      "repo": "https://github.com/asmrsh/unicode",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0",
+        "0.1.1"
+      ]
+    },
+    {
+      "name": "xkb-lite",
+      "latest": "0.1.4",
+      "description": "",
+      "repo": "https://github.com/asmrsh/xkb-lite",
+      "arch": [],
+      "abi": [],
+      "os": [],
+      "assembler": [],
+      "versions": [
+        "0.1.0",
+        "0.1.1",
+        "0.1.2",
+        "0.1.3",
+        "0.1.4"
       ]
     }
   ]
