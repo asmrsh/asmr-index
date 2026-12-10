@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T14:24:36Z",
+  "generated_at": "2026-12-10T10:19:27Z",
   "packages": [
     {
       "name": "aigate",
@@ -362,6 +362,25 @@
       "versions": [
         "0.1.0",
         "0.1.1"
+      ]
+    },
+    {
+      "name": "mcp-wire",
+      "latest": "0.1.0",
+      "description": "Bounded JSON and exact JSON-RPC request IDs and replies in freestanding assembly.",
+      "repo": "https://github.com/asmrsh/mcp-wire",
+      "arch": [
+        "x86_64"
+      ],
+      "abi": "sysv",
+      "os": [
+        "linux"
+      ],
+      "assembler": [
+        "gas"
+      ],
+      "versions": [
+        "0.1.0"
       ]
     },
     {
