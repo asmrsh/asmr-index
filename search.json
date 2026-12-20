@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T10:19:27Z",
+  "generated_at": "2026-12-20T21:20:10Z",
   "packages": [
     {
       "name": "aigate",
@@ -24,13 +24,21 @@
     },
     {
       "name": "asff",
-      "latest": "0.6.3",
-      "description": "",
+      "latest": "0.6.4",
+      "description": "Extremely fast assembly linter & formatter (Ruff for assembly), written in pure x86_64 assembly",
       "repo": "https://github.com/asmrsh/asff",
-      "arch": [],
-      "abi": [],
-      "os": [],
-      "assembler": [],
+      "arch": [
+        "x86_64"
+      ],
+      "abi": [
+        "sysv"
+      ],
+      "os": [
+        "linux"
+      ],
+      "assembler": [
+        "gas"
+      ],
       "versions": [
         "0.1.0",
         "0.2.0",
@@ -39,7 +47,8 @@
         "0.5.0",
         "0.6.1",
         "0.6.2",
-        "0.6.3"
+        "0.6.3",
+        "0.6.4"
       ]
     },
     {
