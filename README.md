@@ -52,12 +52,15 @@ versions and checksums; a newly published version is appended once.
 The base branch's verifier checks the publisher's repository permissions,
 release URL, SHA-256 and the archived manifest's name, version, kind and
 dependencies. WAT releases additionally require matching normalized target
-metadata and the declared regular `.wat` source entry. The workflow requests
-a squash merge of the exact verified PR commit.
-
-Registry operators can configure `PACKAGE_METADATA_TOKEN` with read access to
-repository metadata when the workflow token cannot verify a publisher's
-permissions.
+metadata and the declared regular `.wat` source entry. A PR preview is informational: the PR can change its workflow.
+An authorized maintainer runs **Verify package submission** on `main`, selecting
+the PR number. Only a successful `workflow_dispatch` run on the current reviewed
+`main` counts; inspect its listed base, head and synthetic merge SHA. Review the
+shard-only diff and match both current SHAs before a separately approved normal
+merge using the expected head SHA. If either SHA changes, verify and review
+again. An ownership API refusal is a failed verification, not an exception.
+The verifier never merges or dispatches Pages; a normal merge by a maintainer
+triggers the existing Pages workflow.
 
 ### WAT source packages
 

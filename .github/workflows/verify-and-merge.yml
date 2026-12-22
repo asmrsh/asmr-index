@@ -1,58 +1,37 @@
-name: Verify & Auto-Merge Package PR
+name: Verify package submission
 
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Open package pull request number
+        required: true
+        type: string
 
 permissions:
   contents: read
-
-concurrency:
-  group: registry-package-merge
-  cancel-in-progress: false
+  pull-requests: read
 
 jobs:
   verify:
+    # Fork PR workflow results are advisory; only reviewed main dispatch is trusted.
+    if: github.repository == 'asmrsh/asmr-index' && (github.event_name == 'pull_request' || github.ref == 'refs/heads/main')
+    name: ${{ github.event_name == 'workflow_dispatch' && 'Trusted maintainer verification' || 'PR preview (advisory)' }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout trusted index code only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          repository: asmrsh/asmr-index
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.sha }}
           fetch-depth: 0
-          ref: ${{ github.event.pull_request.base.sha }}
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Verify package metadata, ownership, and tarball SHA-256
+          persist-credentials: false
+      - name: Verify exact PR snapshot without checking it out
         env:
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
-          GITHUB_TOKEN: ${{ secrets.PACKAGE_METADATA_TOKEN || secrets.GITHUB_TOKEN }}
-        run: |
-          git fetch --no-tags origin refs/heads/main
-          export BASE_SHA="$(git rev-parse FETCH_HEAD)"
-          git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
-          test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"
-          python3 scripts/verify_pr.py
-      - name: Auto-merge verified PR
-        if: success()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/merge" \
-            -f sha="$HEAD_SHA" -f merge_method=squash --jq .merged | grep -qx true
-
-  publish:
-    needs: verify
-    runs-on: ubuntu-latest
-    permissions:
-      actions: write
-    steps:
-      - name: Publish the merged index
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/dispatches" -f ref=main
+          PR_NUMBER: ${{ github.event_name == 'pull_request' && github.event.number || inputs.pull_request }}
+          EXPECTED_PR_HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || '' }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/verify_submission.py
