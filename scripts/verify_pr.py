@@ -401,9 +401,9 @@ def main() -> None:
     skip_network = os.environ.get("ASMR_VERIFY_SKIP_NET", "") == "1"
 
     changed = subprocess.check_output(
-        ["git", "diff", "--no-renames", "--name-only", f"{base_ref}...{head_ref}"], text=True
-    ).splitlines()
-    changed = [c.strip() for c in changed if c.strip()]
+        ["git", "diff", "--no-renames", "--name-only", "-z", f"{base_ref}...{head_ref}"],
+        text=True,
+    ).split("\0")[:-1]
     if not changed:
         raise RuntimeError("No modified files in PR.")
 
